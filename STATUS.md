@@ -1,10 +1,11 @@
-# Status | 마지막: 2026-10-23
+# Status | 마지막: 2026-10-31
 > 현재 상태 정본은 `PROJECT_STATE.md`, 이번 재개 작업의 검증 근거는 `.goal-harness/EVIDENCE.md`입니다. 아래는 이전 이력과 계정 TODO를 보존합니다.
 ## 현재 작업
 - 2026-10-23 "주말 편집부" 리디자인 1~2단계 로컬 구현 완료(미커밋·미배포). 설계서 `roadways_redesign_concept_20261023.md`, 브리프 `roadways_master_brief_20261022.md`(Downloads). 변경: 색상 토큰(`globals.css`), 헤더, 홈 히어로+`HomeSearch`, `FestivalListCard` 스타일, `FestivalRow`(주말 목록), `InfoCards`→"가기 전에, 이것만" 패널. 검증: tsc·lint·test 79 통과, 데스크톱 스크린샷 확인(임시 SQLite). 모바일 실기기·키보드 미확인.
 - 2026-10-22 AdSense 개선 작업 종료. 커밋 `af54bcc` main push 완료(Vercel 자동 배포). 남은 일은 아래 TODO의 계정 작업.
 
 ## 최근 변경 (최근 5개만)
+- 2026-10-31: 겨울 시즌 대비 빛축제·일루미네이션 가이드 추가(총 13편), 축제 상세 내 상황별 맞춤 가이드 추천 패널 구현.
 - 2026-10-22: 편집 가이드 12편 + `/guides` 라우트(Article JSON-LD, sitemap, 헤더·푸터·홈·축제 상세 연결), `tests/guides.test.ts` 품질 테스트.
 - 2026-10-22: AdSense 재진단·개선 — roadwayskr2 작업 이식(CSP 제외), 얇은 상세 noindex(300자 게이트), 관련 행사 블록, 지역 breadcrumb, 신뢰 페이지 4종 보강, 쿠팡 배너 env 스위치. `docs/adsense/2026-10-22/` 참고.
 - 2026-10-01: `/`, `/blog`, `/regions` 허브 페이지 5분 ISR(`revalidate = 300`) 전환 및 `/blog`의 `currentFestivalCondition()` 필터 일원화.

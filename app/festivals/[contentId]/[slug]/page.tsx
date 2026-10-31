@@ -1,4 +1,4 @@
-﻿import { db, festivals } from "@/db";
+import { db, festivals } from "@/db";
 import { and, asc, eq, ne, sql } from "drizzle-orm";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -27,6 +27,7 @@ import { FestivalListCard } from "@/components/festival/FestivalListCard";
 import { currentFestivalCondition } from "@/lib/current-festivals";
 import { hasSubstantiveContent } from "@/lib/festival-quality";
 import { findAreaByCode } from "@/lib/regions";
+import { matchGuidesForFestival } from "@/lib/guides";
 
 export const dynamic = "force-dynamic";
 
@@ -132,6 +133,11 @@ export default async function FestivalPage({ params }: Params) {
     : "/regions";
   const areaLabel = area?.shortName ?? "지역별";
   const related = await getRelatedFestivals(festival);
+  const relevantGuides = matchGuidesForFestival({
+    title: festival.title,
+    overview: festival.overview,
+    themesCsv: festival.themesCsv,
+  });
 
   const breadcrumbLd = buildBreadcrumbListLd([
     { name: "홈", url: SITE_URL },
@@ -361,6 +367,46 @@ export default async function FestivalPage({ params }: Params) {
               </Link>
             </p>
           )}
+        </section>
+      )}
+
+      {relevantGuides.length > 0 && (
+        <section className="my-8 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface-raised,var(--color-surface))] p-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-bold text-[var(--color-ink)]">
+              축제 가기 전, 도움되는 가이드
+            </h2>
+            <Link
+              href="/guides"
+              className="text-xs font-medium text-[var(--color-brand)] hover:underline"
+            >
+              전체 가이드 보기 →
+            </Link>
+          </div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            {relevantGuides.map((guide) => (
+              <Link
+                key={guide.slug}
+                href={`/guides/${guide.slug}`}
+                className="group flex flex-col justify-between rounded-lg border border-[var(--color-line)] bg-[var(--color-surface)] p-3.5 transition hover:border-[var(--color-brand)] hover:shadow-xs"
+              >
+                <div>
+                  <span className="inline-block rounded-xs bg-[var(--color-surface-muted)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--color-ink-muted)]">
+                    {guide.category}
+                  </span>
+                  <h3 className="mt-2 text-sm font-semibold text-[var(--color-ink)] group-hover:text-[var(--color-brand)]">
+                    {guide.title}
+                  </h3>
+                  <p className="mt-1 line-clamp-2 text-xs text-[var(--color-ink-muted)]">
+                    {guide.description}
+                  </p>
+                </div>
+                <span className="mt-3 text-[11px] font-medium text-[var(--color-brand)]">
+                  자세히 읽기 →
+                </span>
+              </Link>
+            ))}
+          </div>
         </section>
       )}
 

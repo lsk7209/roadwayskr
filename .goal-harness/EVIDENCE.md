@@ -38,3 +38,11 @@ No new program-level data or invented editorial recommendations. No live product
 ## Git publication — user request 2026-10-23
 User states Git push triggers existing OVH automatic deployment and supplies `D:\server-ovhcloud\.env`. Inspected environment key names only: backup/healthcheck settings, no deployment connection configuration. GitHub repository hook listing returned no entries; this does not rule out server-side polling or another deployment integration. No server or hosting configuration changed.
 `git fetch origin` succeeded; main is ahead by one existing commit, behind by zero. The existing local commit is `a544874` (Event schema and empty-state improvements), already included in the validated working tree. Publish it together with the reviewed redesign. Deployment destination/success remains unverified; execution boundary is Git push.
+
+## Public verification — 2026-10-23 10:17 KST
+- Git push succeeded: `1f1b7e0..0e9019f main -> main`; final SHA `0e9019f9eeea8685e04bbb34721adde86c3a66e6`.
+- GitHub CI succeeded: https://github.com/lsk7209/roadwayskr/actions/runs/39882520912 ; Hosting Cost Guard succeeded: https://github.com/lsk7209/roadwayskr/actions/runs/39882520924 . These are not deployment jobs.
+- Read-only HTTP GET: `/` 200 with old heading `주말 축제는 여행고고로 한 번에`; new home hero, skip target and search form absent. `/weekend` 200; `/guides` 404; `/api/health` 401 (authentication required, not a health failure conclusion).
+- Unique query `?verify=0e9019f` plus request Cache-Control no-cache gives the same old home and guides 404. Responses include `via: 1.1 Caddy`; DNS A `51.79.206.71`. No exact container SHA or deployment integration identified from public responses.
+- Real browser confirms old H1 and zero `갈 곳 찾기 →` buttons. Screenshot `output/playwright/live-home-0e9019f-390.png`; snapshot `.playwright-cli/page-2026-10-23T01-17-29-664Z.yml`. Console has existing AdSense attribute warning and favicon.ico 404.
+- Conclusion: GitHub publication/CI complete; latest redesign is not reflected in the public site. Automatic deployment needs investigation. No remote deployment, restart, environment, DNS, Vercel or server mutation performed.
