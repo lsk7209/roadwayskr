@@ -4,7 +4,8 @@
 import { usePathname } from "next/navigation";
 import { isAdExcludedPath } from "@/lib/ad-eligibility";
 
-const DASHBOARD_BASE = "https://multi-dashboard-one.vercel.app";
+const DASHBOARD_BASE = "https://dashboard.item79.com";
+const MEASUREMENT_SCRIPT_URL = "https://multi-dashboard-one.vercel.app/banner-measurement.js";
 const SITE_KEY = "roadways";
 const SLOT_KEY = "coupang-inline";
 const LABEL = "차량용 여행용품";
@@ -80,7 +81,7 @@ export default function CoupangAffiliateBanner() {
           {DISCLOSURE}
         </p>
       </aside>
-      <script src={`${DASHBOARD_BASE}/banner-measurement.js`} defer />
+      <script src={MEASUREMENT_SCRIPT_URL} defer />
     </div>
   );
 }
