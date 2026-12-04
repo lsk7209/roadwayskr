@@ -61,3 +61,8 @@ User states Git push triggers existing OVH automatic deployment and supplies `D:
 - 기존 04:00 KST OVH 행사 수집을 재사용한다. 04:35 KST GitHub Actions에서 공식 출처 페이지 변경과 가이드 내부 링크를 점검해 실행 요약에 쓴다.
 - 로컬 실행에서 공식 출처 5개와 내부 링크 28개가 응답했다. 첫 실행은 변경 비교 기준을 저장한다.
 - 변경 감지는 정확한 날짜나 취소 여부를 판정하지 않는다. 자동 본문 재작성 및 운영 DB 변경은 이 작업에 포함되지 않았다.
+
+## SEO 후속 개선
+
+- 홈 제목과 H1을 전국 축제 일정 중심으로 정리하고, /weekend는 이번 주말 축제 일정으로 정리했다. 주말 기본 페이지에 CollectionPage·ItemList와 취소 확인 가이드 링크를 추가했다. 임의 날짜 조회의 noindex 유지.
+- 테스트 80개, 타입 검사 및 린트, 390px 로컬 브라우저에서 홈·주말·날짜 조회 제목/본문·canonical·noindex 검증.

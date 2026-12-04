@@ -39,3 +39,5 @@ User requested termination. No further operational work. GitHub main `0e9019f` a
 - 2026-12-04 18:08 KST에 OVH 5ebc31f 운영 배포 완료. 자동 배포 점검 current, 운영 healthy. 390px 모바일 홈·주말·상세에서 운영일과 공식 링크 확인.
 
 - 콘텐츠 점검 워크플로를 추가했다. 공식 출처 변경 및 가이드 내부 링크 결과는 GitHub Actions의 실행 요약을 참조한다.
+
+- SEO 후속으로 홈과 주말 목록의 검색 의도를 구분하고, 주말 목록에 화면과 일치하는 CollectionPage 데이터를 붙였다. GSC URL 접두어 속성의 2026-11-04~12-01 기준은 노출 1회, 클릭 0회, 평균 27위다. OVH 배포 시작은 디스크 여유를 확인한다.

@@ -57,9 +57,9 @@ const planCards = [
 ];
 
 export const metadata: Metadata = {
-  title: "여행고고 - 전국 축제·행사",
+  title: "전국 축제 일정·지역별 행사",
   description:
-    "전국 축제와 행사를 날짜·지역·테마로 찾아보고 장소와 공식 안내를 확인하세요.",
+    "전국 축제 일정을 지역과 날짜로 찾아보세요. 이번 주말 행사와 월별 축제, 장소, 공식 운영일과 주최처 안내를 확인할 수 있습니다.",
   alternates: { canonical: SITE_URL },
 };
 
@@ -106,12 +106,12 @@ export default async function Home() {
               id="home-title"
               className="text-[40px] font-extrabold leading-[1.1] tracking-tight md:text-[72px]"
             >
-              나갈 핑계가
+              전국 축제 일정
               <br />
-              <span className="mark-underline">생겼다.</span>
+              <span className="mark-underline">지역별로 찾기</span>
             </h1>
             <p className="mt-4 text-base md:text-lg">
-              이번 주말 축제와 행사, 날짜부터 골라보세요.
+              가까운 지역을 고르고 이번 주말에 열리는 축제와 공식 운영일을 확인하세요.
             </p>
           </div>
           <div className="md:text-right">

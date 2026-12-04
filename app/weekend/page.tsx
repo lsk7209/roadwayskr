@@ -14,10 +14,15 @@ import { findAreaByCode } from "@/lib/regions";
 import { FestivalRow } from "@/components/festival/FestivalRow";
 import { shareMetadata } from "@/lib/page-meta";
 import { PageAds } from "@/components/ads/PageAds";
+import { buildCollectionPageLd, JsonLd } from "@/components/seo/JsonLd";
 
 interface Props {
   searchParams: Promise<SearchValues>;
 }
+
+const weekendTitle = "이번 주말 축제 일정";
+const weekendDescription = "토요일과 일요일에 겹치는 전국 축제를 지역별로 찾아보고, 공식 발표된 운영일과 방문 전 확인할 사항을 알아보세요.";
+
 async function selectedRange(search: Props["searchParams"]) {
   const parsed = parseListSearch(await search);
   if (!parsed) return null;
@@ -34,8 +39,8 @@ export async function generateMetadata({
   const url = custom
     ? listHref("https://roadways.kr/weekend", range)
     : "https://roadways.kr/weekend";
-  const title = `주말 축제·행사 (${range.from} ~ ${range.to})`;
-  const description = "선택한 기간의 지역별 행사와 실제 운영일을 확인하세요.";
+  const title = custom ? `축제 일정 (${range.from} ~ ${range.to})` : weekendTitle;
+  const description = custom ? "선택한 기간의 지역별 행사와 실제 운영일을 확인하세요." : weekendDescription;
   return {
     title,
     description,
@@ -48,6 +53,7 @@ export async function generateMetadata({
 export default async function WeekendPage({ searchParams }: Props) {
   const range = await selectedRange(searchParams);
   if (!range) notFound();
+  const custom = (await searchParams).from !== undefined;
   const groups = await festivalGroups(db, { range, prioritizeOfficialSchedule: true });
   const total = groups.reduce((sum, group) => sum + group.count, 0);
   // festivalGroups() already computed each area's total via GROUP BY, so
@@ -67,8 +73,22 @@ export default async function WeekendPage({ searchParams }: Props) {
   );
   return (
     <article className="prose-body prose-ko">
+      {!custom && total > 0 && (
+        <JsonLd
+          id="ld-weekend-collection"
+          data={buildCollectionPageLd({
+            name: weekendTitle,
+            description: weekendDescription,
+            url: "https://roadways.kr/weekend",
+            items: previews.flatMap((group) => group.items.map((festival) => ({
+              name: festival.title,
+              url: `https://roadways.kr/festivals/${festival.contentId}/${encodeURIComponent(festival.slug)}`,
+            }))),
+          })}
+        />
+      )}
       <h1 className="text-[32px] font-extrabold tracking-tight md:text-5xl">
-        주말 축제 모아보기
+        {custom ? "선택한 기간의 축제 일정" : weekendTitle}
       </h1>
       <p className="mt-2 text-[var(--color-ink-muted)]">
         {range.from} ~ {range.to} 기간과 겹치는 행사 전체 {total}건
@@ -76,6 +96,9 @@ export default async function WeekendPage({ searchParams }: Props) {
       <p className="mt-2 text-sm">
         지역별로 선택 기간의 공식 운영일이 확인된 행사를 먼저 보여줍니다.
         운영일 확인이 필요한 행사와 당일 변경 공지는 상세 안내에서 확인해 주세요.
+      </p>
+      <p className="mt-2 text-sm">
+        출발 전에 <Link href="/guides/festival-cancellation-check" className="underline">당일 취소와 일정 변경 확인 방법</Link>을 참고하세요.
       </p>
       {total === 0 && (
         <div className="my-8 text-sm">

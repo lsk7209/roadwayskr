@@ -34,7 +34,7 @@ async (page) => {
   await page.getByRole('heading', {name:'서울특별시 축제·행사', exact:true}).waitFor();
   require(!(await page.locator('main').innerText()).includes('주말 범위 밖 행사'), 'Refreshed results keep date filter');
   await page.goBack();
-  await page.getByRole('heading', {level:1,name:/나갈 핑계가/}).waitFor();
+  await page.getByRole('heading', {level:1,name:/전국 축제 일정/}).waitFor();
   require(new URL(page.url()).pathname === '/', 'Back returns to home');
   await page.getByRole('combobox').selectOption('');
   await page.getByRole('button', {name:'갈 곳 찾기 →'}).click();
