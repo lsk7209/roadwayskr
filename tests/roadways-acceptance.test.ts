@@ -22,6 +22,7 @@ import {
 } from "../lib/festival-dates";
 import { festivalPeriod } from "../lib/festival-facts";
 import { eventSourceNote, officialScheduleLabel } from "../lib/event-source-notes";
+import { normalizeFestival } from "../lib/tourapi/normalizer";
 import { prepareFestivalUpdate } from "../lib/tourapi/merge";
 import { trackAction } from "../lib/analytics";
 
@@ -323,4 +324,61 @@ test("T19 action sends one allowlisted event through existing tag and no local t
   assert.deepEqual(calls, [
     ["event", "map_open", { content_id: 1, page_type: "festival" }],
   ]);
+});
+
+test("a verified venue and date change replaces the old weekend, while partial data and cancellation are handled safely", async () => {
+  const client = createClient({ url: ":memory:" });
+  try {
+    const columns = Object.values(getTableColumns(festivals)).map(
+      (column) => `"${column.name}" ${column.getSQLType()}`,
+    );
+    await client.execute(`CREATE TABLE festivals (${columns.join(", ")})`);
+    const db = drizzle(client);
+    const base = {
+      contentid: "100",
+      title: "Fixture festival",
+      addr1: "부산광역시 기존장소",
+      areacode: "6",
+      eventstartdate: "20300105",
+      eventenddate: "20300106",
+    };
+    const original = normalizeFestival({ base });
+    const [existing] = await db.insert(festivals).values(original).returning();
+    const next = normalizeFestival({
+      base,
+      common: { contentid: "100", addr1: "서울특별시 새 장소", areacode: "1" },
+      intro: { contentid: "100", contenttypeid: "15", eventstartdate: "20300112", eventenddate: "20300113" },
+    });
+    const now = new Date("2030-01-04T00:00:00Z");
+    const change = prepareFestivalUpdate(existing, next, now);
+    assert.equal(change.changed, true);
+    const [saved] = await db.update(festivals).set(change.row).returning();
+    assert.deepEqual(festivalPeriod(saved), { startDate: "2030-01-12", endDate: "2030-01-13" });
+    assert.equal(saved.address, "서울특별시 새 장소");
+    assert.equal(saved.areaCode, "1");
+    assert.equal(saved.slug, existing.slug);
+
+    const oldRange = { from: "2030-01-05", to: "2030-01-06" };
+    const range = { from: "2030-01-12", to: "2030-01-13" };
+    assert.equal((await festivalPage(db, { range: oldRange })).total, 0);
+    assert.equal((await festivalPage(db, { range, prioritizeOfficialSchedule: true, pageSize: 3 })).total, 1);
+
+    const incomplete = normalizeFestival({
+      base: { ...base, eventenddate: undefined },
+      intro: { contentid: "100", contenttypeid: "15", eventenddate: "20300120" },
+    });
+    assert.equal(incomplete.startDate, null);
+    assert.equal(incomplete.endDate, null);
+    const fallback = prepareFestivalUpdate(saved, incomplete, now);
+    assert.equal(fallback.row.startDate, saved.startDate);
+    assert.equal(fallback.row.endDate, saved.endDate);
+
+    const cancellation = prepareFestivalUpdate(saved, { ...next, status: "cancelled" }, now);
+    const [cancelled] = await db.update(festivals).set(cancellation.row).returning();
+    assert.equal((await festivalPage(db, { range, prioritizeOfficialSchedule: true })).total, 0);
+    assert.equal(periodState(cancelled.startDate, cancelled.endDate, cancelled.status, now), "cancelled");
+    assert.equal(prepareFestivalUpdate(cancelled, next, now).row.status, "cancelled");
+  } finally {
+    client.close();
+  }
 });

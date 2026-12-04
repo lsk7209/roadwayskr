@@ -66,13 +66,15 @@ export function normalizeFestival(args: {
   const overview = clean(common?.overview);
   const description = overview ? truncate(overview, 200) : null;
 
-  let startDate =
-    validDate(intro?.eventstartdate) ?? validDate(base.eventstartdate);
-  let endDate = validDate(intro?.eventenddate) ?? validDate(base.eventenddate);
-  if (startDate && endDate && endDate < startDate) {
-    startDate = null;
-    endDate = null;
-  }
+  const introStart = validDate(intro?.eventstartdate);
+  const introEnd = validDate(intro?.eventenddate);
+  const listStart = validDate(base.eventstartdate);
+  const listEnd = validDate(base.eventenddate);
+  // Use a complete pair from one endpoint. Mixing two versions can invent a range.
+  const detailPeriod = introStart && introEnd && introStart <= introEnd;
+  const listPeriod = listStart && listEnd && listStart <= listEnd;
+  const startDate = detailPeriod ? introStart : listPeriod ? listStart : null;
+  const endDate = detailPeriod ? introEnd : listPeriod ? listEnd : null;
   const status = periodState(startDate, endDate);
 
   const eventPlace = clean(intro?.eventplace);
@@ -85,8 +87,12 @@ export function normalizeFestival(args: {
   const familyFriendly = computeFamilyFriendly({ ageLimit, title, overview });
   const feeIsFree = computeFeeFree(fee);
 
-  const lat = toNumber(base.mapy ?? common?.mapy);
-  const lng = toNumber(base.mapx ?? common?.mapx);
+  const detailAddress = clean(common?.addr1);
+  const location = common && detailAddress && detailAddress !== clean(base.addr1)
+    ? common
+    : base;
+  const lat = toNumber(location.mapy);
+  const lng = toNumber(location.mapx);
 
   return {
     contentId: Number(base.contentid),
@@ -99,13 +105,13 @@ export function normalizeFestival(args: {
     startDate,
     endDate,
 
-    areaCode: getAreaCode(base, common),
-    sigunguCode: clean(base.sigungucode ?? common?.sigungucode),
-    ldongRegnCd: clean(base.lDongRegnCd ?? common?.lDongRegnCd),
-    ldongSignguCd: clean(base.lDongSignguCd ?? common?.lDongSignguCd),
+    areaCode: getAreaCode(location),
+    sigunguCode: clean(location.sigungucode),
+    ldongRegnCd: clean(location.lDongRegnCd),
+    ldongSignguCd: clean(location.lDongSignguCd),
 
-    address: clean(base.addr1 ?? common?.addr1),
-    addressDetail: clean(base.addr2 ?? common?.addr2),
+    address: clean(location.addr1),
+    addressDetail: clean(location.addr2),
     lat,
     lng,
 
@@ -179,16 +185,15 @@ function computeFeeFree(fee: string | null): boolean | null {
 }
 
 function getAreaCode(
-  base: FestivalRaw,
-  common: FestivalCommonRaw | undefined,
+  location: FestivalRaw | FestivalCommonRaw,
 ): string | null {
-  const areaCode = clean(base.areacode ?? common?.areacode);
+  const areaCode = clean(location.areacode);
   if (areaCode) return areaCode;
 
-  const ldongRegnCd = clean(base.lDongRegnCd ?? common?.lDongRegnCd);
+  const ldongRegnCd = clean(location.lDongRegnCd);
   const byLdong = ldongRegnCd ? LDONG_TO_AREA_CODE[ldongRegnCd] : undefined;
   if (byLdong) return byLdong;
-  return resolveAreaCodeFromAddress(clean(base.addr1 ?? common?.addr1));
+  return resolveAreaCodeFromAddress(clean(location.addr1));
 }
 
 /** 본문(소개·프로그램·장소)에서만 단서가 나온 경우 대표 테마로 보려면 필요한 최소 언급 수. */

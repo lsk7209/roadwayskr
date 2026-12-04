@@ -305,6 +305,26 @@ function normalizeYmd(value: string | undefined): string | undefined {
   return normalized;
 }
 
+const visitFields = {
+  startDate: festivals.startDate,
+  endDate: festivals.endDate,
+  eventPlace: festivals.eventPlace,
+  address: festivals.address,
+  status: festivals.status,
+};
+type VisitField = keyof typeof visitFields;
+
+function verifyVisitFields(
+  saved: Pick<typeof festivals.$inferSelect, VisitField> | undefined,
+  expected: typeof festivals.$inferInsert,
+) {
+  if (!saved || (Object.keys(visitFields) as VisitField[]).some(
+    (key) => expected[key] !== undefined && saved[key] !== expected[key],
+  )) {
+    throw new Error("Saved festival dates, venue or status did not match the import");
+  }
+}
+
 async function upsertFestival(row: typeof festivals.$inferInsert) {
   const contentId = row.contentId;
   if (typeof contentId !== "number") {
@@ -318,16 +338,22 @@ async function upsertFestival(row: typeof festivals.$inferInsert) {
     .limit(1);
 
   if (existing.length === 0) {
-    if (!options.dryRun) await db.insert(festivals).values(row);
+    if (!options.dryRun) {
+      const [saved] = await db.insert(festivals).values(row).returning(visitFields);
+      verifyVisitFields(saved, row);
+    }
     return { status: "inserted" as const, slug: row.slug };
   }
 
   const update = prepareFestivalUpdate(existing[0], row);
-  if (!options.dryRun)
-    await db
+  if (!options.dryRun) {
+    const [saved] = await db
       .update(festivals)
       .set(update.row)
-      .where(eq(festivals.contentId, contentId));
+      .where(eq(festivals.contentId, contentId))
+      .returning(visitFields);
+    verifyVisitFields(saved, update.row);
+  }
   return {
     status: update.changed ? ("updated" as const) : ("skipped" as const),
     slug: existing[0].slug,
