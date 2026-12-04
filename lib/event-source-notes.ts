@@ -1,4 +1,4 @@
-import type { CalendarEvent } from "./festival-dates";
+import { scheduleOnDate, type CalendarEvent } from "./festival-dates";
 // Editorial evidence is separate from imported DB fields. Matching the source
 // period prevents a reused TourAPI ID inheriting a previous year's advice.
 type SourceNote = {
@@ -10,6 +10,7 @@ type SourceNote = {
   label: string;
   scheduleText?: string;
   recurrence?: CalendarEvent["recurrence"];
+  publishedDates?: { from: string; to: string; dates: string[] };
   checkedFields: string;
   /**
    * 공식 공지로 확인한 개최일. 수집된 전체 기간(startDate~endDate)이 이보다 길 때
@@ -25,6 +26,22 @@ type SourceNote = {
   }[];
 };
 export const EVENT_SOURCE_NOTES: SourceNote[] = [
+  {
+    contentId: 2786391,
+    startDate: "2026-01-01",
+    endDate: "2026-12-31",
+    sourceUrl: "https://www.gwangallimdrone.co.kr/notice/gwanganri-m-deuronraiteusyo-12weol-gongyeon-peurogeuraem-annae-3",
+    checkedAt: "2026-12-04",
+    label: "광안리 M 드론라이트쇼 12월 공식 공연 공지",
+    checkedFields: "12월 공연일·기상 취소 가능성",
+    publishedDates: {
+      from: "2026-12-01",
+      to: "2026-12-31",
+      dates: ["2026-12-05", "2026-12-12", "2026-12-19", "2026-12-26", "2026-12-31"],
+    },
+    scheduleText:
+      "12월 토요일 공연은 5일·12일·19일·26일이며, 31일(목)에는 새해맞이 특별 공연이 예정돼 있습니다. 기상이나 통신 상황에 따라 당일에도 취소되거나 늦어질 수 있으므로 출발 전 공지를 확인하세요.",
+  },
   {
     // 기존 원자료 링크(no=182)는 2025년 제7회(2025-11-01) 공지였다. 원자료는 그대로 두고
     // 2026년 제8회 공지로 게시 링크만 교체한다.
@@ -112,4 +129,35 @@ export function eventSourceNote(event: {
       n.startDate === event.startDate &&
       n.endDate === event.endDate,
   );
+}
+
+type ScheduleRange = { from: string; to: string };
+
+export function officialScheduleRank(note: SourceNote, { from, to }: ScheduleRange) {
+  if (note.officialOccurrence) {
+    return note.officialOccurrence.startDate <= to && note.officialOccurrence.endDate >= from ? 0 : 2;
+  }
+  const published = note.publishedDates;
+  if (published) {
+    if (published.dates.some((date) => date >= from && date <= to)) return 0;
+    if (from >= published.from && to <= published.to) return 2;
+  }
+  if (!note.recurrence || note.recurrence.mode === "unknown") return 1;
+  const start = from > note.startDate ? from : note.startDate;
+  const end = to < note.endDate ? to : note.endDate;
+  const date = new Date(`${start}T00:00:00Z`);
+  for (let i = 0; i < 7 && Number.isFinite(+date); i++, date.setUTCDate(date.getUTCDate() + 1)) {
+    const iso = date.toISOString().slice(0, 10);
+    if (iso > end) break;
+    if (scheduleOnDate(note, iso) === "CONFIRMED_SCHEDULE_ON_DATE") return 0;
+  }
+  return 2;
+}
+
+export function officialScheduleLabel(note: SourceNote | undefined, range: ScheduleRange | undefined) {
+  if (!note || !range || officialScheduleRank(note, range) !== 0) return null;
+  const dates = note.publishedDates?.dates.filter((date) => date >= range.from && date <= range.to);
+  return dates?.length === 1
+    ? `공식 운영일 ${dates[0].slice(5).replace("-", "/")} · 변경 공지 확인`
+    : "공식 운영일 확인 · 변경 공지 확인";
 }

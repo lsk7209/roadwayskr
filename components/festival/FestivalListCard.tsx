@@ -9,7 +9,8 @@ import {
   periodState,
   recurrenceLabel,
 } from "@/lib/festival-dates";
-import { eventSourceNote } from "@/lib/event-source-notes";
+import { eventSourceNote, officialScheduleLabel } from "@/lib/event-source-notes";
+import type { DateRange } from "@/lib/festival-list";
 
 interface FestivalListCardProps {
   festival: Pick<
@@ -26,6 +27,7 @@ interface FestivalListCardProps {
   href: string;
   titleLevel?: "h2" | "h3";
   priority?: boolean;
+  scheduleRange?: DateRange;
   /**
    * Must match the parent grid's actual column breakpoints so the browser
    * requests an image close to its real rendered width. Defaults to the
@@ -47,10 +49,12 @@ export function FestivalListCard({
   titleLevel = "h2",
   priority = false,
   sizes = DEFAULT_SIZES,
+  scheduleRange,
 }: FestivalListCardProps) {
   const TitleTag = titleLevel === "h3" ? "h3" : "h2";
   const period = festivalPeriod(festival);
   const note = eventSourceNote({ ...festival, ...period });
+  const scheduleLabel = officialScheduleLabel(note, scheduleRange);
   const shown = note?.officialOccurrence ?? period;
   const longRunning = !note?.officialOccurrence && isLongRunning(period.startDate, period.endDate);
 
@@ -90,16 +94,16 @@ export function FestivalListCard({
           </p>
           <p
             className={
-              note?.recurrence || note?.programs
+              scheduleLabel || note?.recurrence || note?.programs
                 ? "mt-1 text-sm leading-5 text-[var(--color-muted)]"
                 : "mt-1.5 inline-block rounded-[4px] bg-[var(--color-unknown-bg)] px-2 py-0.5 text-sm font-semibold leading-5 text-[var(--color-unknown-text)]"
             }
           >
-            {note?.recurrence
+            {scheduleLabel ?? (note?.recurrence
               ? recurrenceLabel(note.recurrence)
               : note?.programs
                 ? "여러 장소 · 프로그램별 일정 확인"
-                : "운영일 확인 필요"}
+                : "운영일 확인 필요")}
           </p>
           {festival.address && (
             <p className="mt-1 line-clamp-1 text-sm leading-5 text-[var(--color-muted)]">

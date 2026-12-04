@@ -48,7 +48,7 @@ export async function generateMetadata({
 export default async function WeekendPage({ searchParams }: Props) {
   const range = await selectedRange(searchParams);
   if (!range) notFound();
-  const groups = await festivalGroups(db, { range });
+  const groups = await festivalGroups(db, { range, prioritizeOfficialSchedule: true });
   const total = groups.reduce((sum, group) => sum + group.count, 0);
   // festivalGroups() already computed each area's total via GROUP BY, so
   // festivalPage() does not need to redundantly re-run count(*) per area.
@@ -61,6 +61,7 @@ export default async function WeekendPage({ searchParams }: Props) {
         areaCode: group.code,
         pageSize: 6,
         knownTotal: group.count,
+        prioritizeOfficialSchedule: true,
       })),
     })),
   );
@@ -73,9 +74,8 @@ export default async function WeekendPage({ searchParams }: Props) {
         {range.from} ~ {range.to} 기간과 겹치는 행사 전체 {total}건
       </p>
       <p className="mt-2 text-sm">
-        토요일에 끝난 행사도 이 주말 목록에 포함됩니다. 실제 운영 요일·당일 취소
-        여부는 상세 안내를 확인해 주세요. 지역별 미리보기는 기간이 짧은 행사를
-        먼저, 31일을 넘는 장기·상설 행사를 뒤에 보여줍니다.
+        지역별로 선택 기간의 공식 운영일이 확인된 행사를 먼저 보여줍니다.
+        운영일 확인이 필요한 행사와 당일 변경 공지는 상세 안내에서 확인해 주세요.
       </p>
       {total === 0 && (
         <div className="my-8 text-sm">
@@ -117,6 +117,7 @@ export default async function WeekendPage({ searchParams }: Props) {
                     festival={festival}
                     href={`/festivals/${festival.contentId}/${festival.slug}`}
                     titleLevel="h3"
+                    scheduleRange={range}
                   />
                 ))}
               </ul>

@@ -14,6 +14,7 @@ import { festivals } from "../db/schema";
 import { currentFestivalCondition } from "./current-festivals";
 import { AREAS, findAreaByCode } from "./regions";
 import { LONG_RUNNING_DAYS, validDate } from "./festival-dates";
+import { EVENT_SOURCE_NOTES, officialScheduleRank } from "./event-source-notes";
 
 export type SearchValues = Record<string, string | string[] | undefined>;
 export type DateRange = { from: string; to: string };
@@ -23,6 +24,7 @@ export type ListFilter = {
   now?: Date;
   page?: number;
   pageSize?: number;
+  prioritizeOfficialSchedule?: boolean;
   /**
    * Skips the redundant count(*) query when the caller already computed
    * the total for this exact condition (e.g. via festivalGroups()).
@@ -32,6 +34,15 @@ export type ListFilter = {
 
 /** Short-run events first so months-long programs do not crowd out the weekend picks. */
 const longRunningRank = sql`case when julianday(${festivals.endDate}) - julianday(${festivals.startDate}) > ${LONG_RUNNING_DAYS} then 1 else 0 end`;
+
+function scheduleNoteMatches(range: DateRange, rank: 0 | 2) {
+  const matches = EVENT_SOURCE_NOTES.filter((note) => officialScheduleRank(note, range) === rank);
+  return or(...matches.map((note) => and(
+    eq(festivals.contentId, note.contentId),
+    eq(festivals.startDate, note.startDate),
+    eq(festivals.endDate, note.endDate),
+  )));
+}
 
 export function parseListSearch(search: SearchValues) {
   const { from, to, page } = search;
@@ -75,6 +86,9 @@ export function festivalListCondition(filter: ListFilter) {
           ne(festivals.status, "cancelled"),
           lte(festivals.startDate, range.to),
           gte(festivals.endDate, range.from),
+          filter.prioritizeOfficialSchedule
+            ? sql`not (${scheduleNoteMatches(range, 2) ?? sql`0`})`
+            : undefined,
         )
       : currentFestivalCondition(filter.now),
     filter.areaCode === "unknown"
@@ -98,6 +112,13 @@ export async function festivalPage<T extends Record<string, unknown>>(
   const condition = festivalListCondition(filter);
   const size = filter.pageSize ?? 24;
   const page = filter.page ?? 1;
+  const confirmed = filter.prioritizeOfficialSchedule && filter.range
+    ? scheduleNoteMatches(filter.range, 0)
+    : undefined;
+  const order = [
+    ...(confirmed ? [sql`case when ${confirmed} then 0 else 1 end`] : []),
+    longRunningRank, festivals.startDate, festivals.contentId,
+  ];
 
   // When the caller already knows the total (e.g. from a prior
   // festivalGroups() call for the same condition), skip the redundant
@@ -108,7 +129,7 @@ export async function festivalPage<T extends Record<string, unknown>>(
       .select()
       .from(festivals)
       .where(condition)
-      .orderBy(longRunningRank, festivals.startDate, festivals.contentId)
+      .orderBy(...order)
       .limit(size)
       .offset((page - 1) * size);
     const total = filter.knownTotal;
@@ -120,7 +141,7 @@ export async function festivalPage<T extends Record<string, unknown>>(
       .select()
       .from(festivals)
       .where(condition)
-      .orderBy(longRunningRank, festivals.startDate, festivals.contentId)
+      .orderBy(...order)
       .limit(size)
       .offset((page - 1) * size),
     db

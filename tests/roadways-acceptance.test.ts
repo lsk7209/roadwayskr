@@ -21,7 +21,7 @@ import {
   relativeMonth,
 } from "../lib/festival-dates";
 import { festivalPeriod } from "../lib/festival-facts";
-import { eventSourceNote } from "../lib/event-source-notes";
+import { eventSourceNote, officialScheduleLabel } from "../lib/event-source-notes";
 import { prepareFestivalUpdate } from "../lib/tourapi/merge";
 import { trackAction } from "../lib/analytics";
 
@@ -92,6 +92,35 @@ test("T07/T08/T09 all 13 supplied calendar cases, cancellation and timed boundar
       c.expected_within_scheduled_time_window,
       c.case_id,
     );
+  }
+});
+
+test("official operating dates take priority before the limit and exclude known off-days", async () => {
+  const client = createClient({ url: ":memory:" });
+  try {
+    const columns = Object.values(getTableColumns(festivals)).map(
+      (column) => `"${column.name}" ${column.getSQLType()}`,
+    );
+    await client.execute(`CREATE TABLE festivals (${columns.join(", ")})`);
+    const db = drizzle(client);
+    const common = { areaCode: "6", status: "ongoing", isIndexable: true } as const;
+    const drone = { contentId: 2786391, startDate: "2026-01-01", endDate: "2026-12-31" };
+    await db.insert(festivals).values([
+      { ...common, ...drone, title: "광안리 드론", slug: "drone" },
+      { ...common, contentId: 2, startDate: "2026-12-04", endDate: "2026-12-06", title: "후보", slug: "candidate" },
+      { ...common, contentId: 2789700, startDate: "2026-10-31", endDate: "2026-12-31", title: "지나간 회차", slug: "past" },
+    ]);
+    const filter = { prioritizeOfficialSchedule: true, range: { from: "2026-12-05", to: "2026-12-06" } };
+    const result = await festivalPage(db, { ...filter, pageSize: 1 });
+    assert.equal(result.total, 2);
+    assert.equal(result.items[0].contentId, drone.contentId);
+    assert.match(officialScheduleLabel(eventSourceNote(drone), filter.range) ?? "", /12\/05/);
+    const sunday = { ...filter, range: { from: "2026-12-06", to: "2026-12-06" } };
+    assert.deepEqual((await festivalPage(db, sunday)).items.map((row) => row.contentId), [2]);
+    assert.deepEqual(await festivalGroups(db, sunday), [{ code: "6", count: 1 }]);
+    assert.equal(officialScheduleLabel(eventSourceNote({ ...drone, endDate: "2027-12-31" }), filter.range), null);
+  } finally {
+    client.close();
   }
 });
 

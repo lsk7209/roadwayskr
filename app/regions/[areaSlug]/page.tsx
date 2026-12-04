@@ -50,6 +50,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     ...ctx.search,
     areaCode: ctx.area.code,
     pageSize: 1,
+    prioritizeOfficialSchedule: true,
   });
   const title = `${ctx.area.name} 축제·행사`;
   const description = `${ctx.area.name} 행사 ${total}건. 날짜와 장소를 확인하세요.`;
@@ -78,7 +79,7 @@ export default async function AreaHub(props: Props) {
   if (decoded !== area.slug) {
     permanentRedirect(listHref(encodeURI(path), search.range, search.page));
   }
-  const result = await festivalPage(db, { ...search, areaCode: area.code });
+  const result = await festivalPage(db, { ...search, areaCode: area.code, prioritizeOfficialSchedule: true });
   if (search.page > result.pages) notFound();
   return (
     <article className="prose-body prose-ko">
@@ -141,6 +142,7 @@ export default async function AreaHub(props: Props) {
               href={`/festivals/${festival.contentId}/${festival.slug}`}
               priority={i === 0}
               sizes="(min-width: 640px) 50vw, 100vw"
+              scheduleRange={search.range}
             />
           ))}
         </ul>

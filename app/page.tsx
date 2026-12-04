@@ -70,6 +70,7 @@ async function getThisWeekend() {
   const result = await festivalPage(db, {
     range: { from: satIso, to: sunIso },
     pageSize: 12,
+    prioritizeOfficialSchedule: true,
   });
   return result.items;
 }
@@ -154,8 +155,7 @@ export default async function Home() {
               이번 주말 행사
             </h2>
             <p className="mt-2 prose-body text-[var(--color-ink-muted)]">
-              토·일과 기간이 겹치는 행사입니다. 실제 운영 요일은 상세에서 확인해
-              주세요.
+              공식 운영일이 확인된 행사를 먼저 보여줍니다. 나머지 행사는 방문 전 상세 안내를 확인해 주세요.
             </p>
           </div>
           <Link
@@ -179,6 +179,7 @@ export default async function Home() {
                 festival={festival}
                 titleLevel="h3"
                 priority={i === 0}
+                scheduleRange={{ from: satIso, to: sunIso }}
               />
             ))}
           </ul>

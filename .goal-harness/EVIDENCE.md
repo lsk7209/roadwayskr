@@ -46,3 +46,8 @@ User states Git push triggers existing OVH automatic deployment and supplies `D:
 - Unique query `?verify=0e9019f` plus request Cache-Control no-cache gives the same old home and guides 404. Responses include `via: 1.1 Caddy`; DNS A `51.79.206.71`. No exact container SHA or deployment integration identified from public responses.
 - Real browser confirms old H1 and zero `갈 곳 찾기 →` buttons. Screenshot `output/playwright/live-home-0e9019f-390.png`; snapshot `.playwright-cli/page-2026-10-23T01-17-29-664Z.yml`. Console has existing AdSense attribute warning and favicon.ico 404.
 - Conclusion: GitHub publication/CI complete; latest redesign is not reflected in the public site. Automatic deployment needs investigation. No remote deployment, restart, environment, DNS, Vercel or server mutation performed.
+
+## 2026-12-04 공식 주말 운영일
+
+- 기간과 공식 회차를 구분한다. 12월 광안리 공식 공지를 날짜로 기록했고, 홈·주말·지역 날짜 조회는 공식 날짜를 우선 정렬한다. 공식 자료상 운영일이 없는 범위는 제외하고 운영일 미확인 후보는 표시한다.
+- 회귀 테스트는 SQLite에서 페이지 제한 전 정렬, 종료 회차와 일요일 제외, 지역 집계 일치를 검증한다. 전체 테스트 80개 통과.

@@ -8,7 +8,8 @@ import {
   periodState,
   recurrenceLabel,
 } from "@/lib/festival-dates";
-import { eventSourceNote } from "@/lib/event-source-notes";
+import { eventSourceNote, officialScheduleLabel } from "@/lib/event-source-notes";
+import type { DateRange } from "@/lib/festival-list";
 
 type RowFestival = Pick<
   Festival,
@@ -24,10 +25,12 @@ export function FestivalRow({
   festival,
   href,
   titleLevel = "h3",
+  scheduleRange,
 }: {
   festival: RowFestival;
   href: string;
   titleLevel?: "h2" | "h3";
+  scheduleRange?: DateRange;
 }) {
   const TitleTag = titleLevel;
   const period = festivalPeriod(festival);
@@ -35,7 +38,8 @@ export function FestivalRow({
   const shown = note?.officialOccurrence ?? period;
   const longRunning =
     !note?.officialOccurrence && isLongRunning(period.startDate, period.endDate);
-  const confirmed = Boolean(note?.recurrence || note?.programs);
+  const scheduleLabel = officialScheduleLabel(note, scheduleRange);
+  const confirmed = Boolean(scheduleLabel || note?.recurrence || note?.programs);
   const state =
     PERIOD_LABELS[periodState(shown.startDate, shown.endDate, festival.status)];
 
@@ -73,9 +77,9 @@ export function FestivalRow({
             )}
             {confirmed ? (
               <span className="text-[var(--color-muted)]">
-                {note?.recurrence
+                {scheduleLabel ?? (note?.recurrence
                   ? recurrenceLabel(note.recurrence)
-                  : "여러 장소 · 프로그램별 일정 확인"}
+                  : "여러 장소 · 프로그램별 일정 확인")}
               </span>
             ) : (
               <span className="rounded-[4px] bg-[var(--color-unknown-bg)] px-2 py-0.5 text-xs font-semibold text-[var(--color-unknown-text)]">

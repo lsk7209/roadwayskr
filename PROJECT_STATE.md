@@ -30,3 +30,8 @@ GitHub investigation found no OVH build/deployment workflow in roadwayskr; CI do
 
 ## Explicit stop — 2026-10-23
 User requested termination. No further operational work. GitHub main `0e9019f` and CI are complete; last live check did not show the redesign. OVH automatic deployment is unresolved. Existing local SSH keys were inventoried by filename/format only; none identified as OVH-specific. No remote server settings, containers, DNS, credentials or data changed. Investigation/state documents have local uncommitted updates; application code remains at the pushed commit. Resume only when asked, from these records and actual Git/server state.
+
+## 2026-12-04 주말 운영일 개선
+
+- 홈·주말·지역 날짜 조회에 공식 운영일 우선 정렬과 운영일 표시를 반영했다. 검증 내역은 .goal-harness/EVIDENCE.md에 기록했다.
+- OVH 자동 배포의 현재 컨테이너 기록을 실제 운영 상태와 대조 중이다.
