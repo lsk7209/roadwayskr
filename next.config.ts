@@ -1,10 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   reactStrictMode: true,
   trailingSlash: false,
   poweredByHeader: false,
   experimental: {
+    cpus: 1,
     optimizePackageImports: ["drizzle-orm"],
   },
   images: {
