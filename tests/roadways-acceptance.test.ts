@@ -342,6 +342,14 @@ test("a verified venue and date change replaces the old weekend, while partial d
       eventstartdate: "20300105",
       eventenddate: "20300106",
     };
+    const correctedLocation = normalizeFestival({
+      base: { ...base, mapx: "129", mapy: "35" },
+      common: { contentid: "100", addr1: base.addr1, areacode: "1", addr2: "새 안내", mapx: "127", mapy: "37" },
+    });
+    assert.deepEqual(
+      [correctedLocation.areaCode, correctedLocation.addressDetail, correctedLocation.lng, correctedLocation.lat],
+      ["1", "새 안내", 127, 37],
+    );
     const original = normalizeFestival({ base });
     const [existing] = await db.insert(festivals).values(original).returning();
     const next = normalizeFestival({
@@ -364,7 +372,7 @@ test("a verified venue and date change replaces the old weekend, while partial d
     assert.equal((await festivalPage(db, { range, prioritizeOfficialSchedule: true, pageSize: 3 })).total, 1);
 
     const incomplete = normalizeFestival({
-      base: { ...base, eventenddate: undefined },
+      base,
       intro: { contentid: "100", contenttypeid: "15", eventenddate: "20300120" },
     });
     assert.equal(incomplete.startDate, null);

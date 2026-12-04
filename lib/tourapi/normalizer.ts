@@ -72,7 +72,8 @@ export function normalizeFestival(args: {
   const listEnd = validDate(base.eventenddate);
   // Use a complete pair from one endpoint. Mixing two versions can invent a range.
   const detailPeriod = introStart && introEnd && introStart <= introEnd;
-  const listPeriod = listStart && listEnd && listStart <= listEnd;
+  const listPeriod = listStart && listEnd && listStart <= listEnd &&
+    (!introStart || introStart === listStart) && (!introEnd || introEnd === listEnd);
   const startDate = detailPeriod ? introStart : listPeriod ? listStart : null;
   const endDate = detailPeriod ? introEnd : listPeriod ? listEnd : null;
   const status = periodState(startDate, endDate);
@@ -88,11 +89,21 @@ export function normalizeFestival(args: {
   const feeIsFree = computeFeeFree(fee);
 
   const detailAddress = clean(common?.addr1);
-  const location = common && detailAddress && detailAddress !== clean(base.addr1)
-    ? common
-    : base;
-  const lat = toNumber(location.mapy);
-  const lng = toNumber(location.mapx);
+  const baseAddress = clean(base.addr1);
+  const sameAddress = !detailAddress || detailAddress === baseAddress;
+  const location = {
+    addr1: detailAddress ?? baseAddress,
+    addr2: clean(common?.addr2) ?? (sameAddress ? clean(base.addr2) : null),
+    areacode: clean(common?.areacode) ?? (sameAddress ? clean(base.areacode) : null),
+    sigungucode: clean(common?.sigungucode) ?? (sameAddress ? clean(base.sigungucode) : null),
+    lDongRegnCd: clean(common?.lDongRegnCd) ?? (sameAddress ? clean(base.lDongRegnCd) : null),
+    lDongSignguCd: clean(common?.lDongSignguCd) ?? (sameAddress ? clean(base.lDongSignguCd) : null),
+  };
+  const detailLat = toNumber(common?.mapy);
+  const detailLng = toNumber(common?.mapx);
+  const detailCoordinates = detailLat !== null && detailLng !== null;
+  const lat = detailCoordinates ? detailLat : sameAddress ? toNumber(base.mapy) : null;
+  const lng = detailCoordinates ? detailLng : sameAddress ? toNumber(base.mapx) : null;
 
   return {
     contentId: Number(base.contentid),
@@ -185,7 +196,7 @@ function computeFeeFree(fee: string | null): boolean | null {
 }
 
 function getAreaCode(
-  location: FestivalRaw | FestivalCommonRaw,
+  location: { areacode: string | null; lDongRegnCd: string | null; addr1: string | null },
 ): string | null {
   const areaCode = clean(location.areacode);
   if (areaCode) return areaCode;
