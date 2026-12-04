@@ -6,6 +6,10 @@ import { GUIDES, findGuideBySlug, relatedGuides } from "@/lib/guides";
 import { GuideBody, renderInline } from "@/components/guides/GuideBody";
 import { JsonLd, buildBreadcrumbListLd } from "@/components/seo/JsonLd";
 import { PageAds } from "@/components/ads/PageAds";
+import { FestivalRow } from "@/components/festival/FestivalRow";
+import { db } from "@/db";
+import { getWeekendRange } from "@/lib/current-festivals";
+import { festivalPage } from "@/lib/festival-list";
 
 const SITE_URL = (process.env.SITE_URL ?? "https://roadways.kr")
   .trim()
@@ -16,6 +20,12 @@ interface Params {
 }
 
 export const dynamicParams = false;
+export const revalidate = 300;
+
+const WEEKEND_GUIDES = new Set([
+  "weekend-festival-planning",
+  "festival-cancellation-check",
+]);
 
 export function generateStaticParams() {
   return GUIDES.map((g) => ({ slug: g.slug }));
@@ -75,6 +85,11 @@ export default async function GuidePage({ params }: Params) {
     { name: guide.title, url },
   ]);
   const related = relatedGuides(guide);
+  const { satIso, sunIso } = getWeekendRange();
+  const range = { from: satIso, to: sunIso };
+  const weekend = WEEKEND_GUIDES.has(guide.slug)
+    ? await festivalPage(db, { range, pageSize: 3, prioritizeOfficialSchedule: true })
+    : null;
 
   return (
     <article className="prose-body prose-ko max-w-3xl">
@@ -131,6 +146,26 @@ export default async function GuidePage({ params }: Params) {
               </div>
             ))}
           </dl>
+        </section>
+      )}
+
+      {weekend && (
+        <section aria-labelledby="guide-weekend-events">
+          <h2 id="guide-weekend-events">이번 주말 축제 일정</h2>
+          <p>{range.from} ~ {range.to}</p>
+          {weekend.items.length > 0 && (
+            <ul className="not-prose">
+              {weekend.items.map((festival) => (
+                <FestivalRow
+                  key={festival.contentId}
+                  festival={festival}
+                  href={`/festivals/${festival.contentId}/${encodeURIComponent(festival.slug)}`}
+                  scheduleRange={range}
+                />
+              ))}
+            </ul>
+          )}
+          <Link href="/weekend" className="underline">주말 축제 전체 보기</Link>
         </section>
       )}
 
