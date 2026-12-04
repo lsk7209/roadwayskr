@@ -35,3 +35,7 @@ User requested termination. No further operational work. GitHub main `0e9019f` a
 
 - 홈·주말·지역 날짜 조회에 공식 운영일 우선 정렬과 운영일 표시를 반영했다. 검증 내역은 .goal-harness/EVIDENCE.md에 기록했다.
 - OVH 자동 배포의 현재 컨테이너 기록을 실제 운영 상태와 대조 중이다.
+
+- 2026-12-04 18:08 KST에 OVH 5ebc31f 운영 배포 완료. 자동 배포 점검 current, 운영 healthy. 390px 모바일 홈·주말·상세에서 운영일과 공식 링크 확인.
+
+- 콘텐츠 점검 워크플로를 추가했다. 공식 출처 변경 및 가이드 내부 링크 결과는 GitHub Actions의 실행 요약을 참조한다.

@@ -1,0 +1,32 @@
+name: Roadways content check
+
+on:
+  schedule:
+    - cron: "35 19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Restore previous observations
+        uses: actions/cache/restore@v4
+        with:
+          path: .content-check-state.json
+          key: roadways-content-check-${{ github.run_id }}
+          restore-keys: roadways-content-check-
+      - name: Check official sources and public guide links
+        run: node scripts/content-check.mjs
+      - name: Save latest successful observations
+        uses: actions/cache/save@v4
+        with:
+          path: .content-check-state.json
+          key: roadways-content-check-${{ github.run_id }}

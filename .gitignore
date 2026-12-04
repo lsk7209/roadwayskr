@@ -21,3 +21,4 @@ tsconfig.tsbuildinfo
 .playwright-cli/
 output/playwright/
 .goal-harness/private/
+/.content-check-state.json
