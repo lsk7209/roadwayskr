@@ -1,6 +1,7 @@
-import { and, eq, gte, inArray } from "drizzle-orm";
+import { and, eq, gte, inArray, not, or, sql } from "drizzle-orm";
 import { festivals } from "../db/schema";
 import { seoulDate } from "./festival-dates";
+import { EVENT_SOURCE_NOTES } from "./event-source-notes";
 
 /** Calendar dates in the Korean event directory must not follow server UTC. */
 function getSeoulTodayIso(now: Date): string {
@@ -9,11 +10,22 @@ function getSeoulTodayIso(now: Date): string {
 
 export function currentFestivalCondition(now = new Date()) {
   const today = getSeoulTodayIso(now);
+  const expiredOccurrences = or(...EVENT_SOURCE_NOTES.flatMap((note) =>
+    note.officialOccurrence && note.officialOccurrence.endDate < today
+      ? [and(
+          eq(festivals.contentId, note.contentId),
+          eq(festivals.startDate, note.startDate),
+          eq(festivals.endDate, note.endDate),
+        )]
+      : [],
+  ));
 
   return and(
     eq(festivals.isIndexable, true),
     inArray(festivals.status, ["ongoing", "upcoming"]),
     gte(festivals.endDate, today),
+    // Preserve unmatched or incomplete imported periods and historical detail pages.
+    expiredOccurrences ? not(sql`coalesce(${expiredOccurrences}, 0)`) : undefined,
   );
 }
 

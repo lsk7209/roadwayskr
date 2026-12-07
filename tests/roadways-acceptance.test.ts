@@ -390,3 +390,35 @@ test("a verified venue and date change replaces the old weekend, while partial d
     client.close();
   }
 });
+
+test("official end date controls default listings and totals before pagination, not other editions", async () => {
+  const client = createClient({ url: ":memory:" });
+  try {
+    const columns = Object.values(getTableColumns(festivals)).map(
+      (column) => `"${column.name}" ${column.getSQLType()}`,
+    );
+    await client.execute(`CREATE TABLE festivals (${columns.join(", ")})`);
+    const db = drizzle(client);
+    const common = { areaCode: "31", status: "ongoing", isIndexable: true } as const;
+    await db.insert(festivals).values([
+      { ...common, contentId: 2789700, startDate: "2026-10-31", endDate: "2026-12-31", title: "불꽃축제", slug: "fireworks" },
+      { ...common, contentId: 2, startDate: "2026-12-12", endDate: "2026-12-13", title: "다음 행사", slug: "next" },
+      { ...common, contentId: 3, startDate: null, endDate: "2026-12-13", title: "다른 행사", slug: "other" },
+    ]);
+    const oct31 = { now: new Date("2026-10-31T14:59:59Z"), areaCode: "31" };
+    assert.equal((await festivalPage(db, oct31)).total, 3);
+    const nov01 = { ...oct31, now: new Date("2026-10-31T15:00:00Z") };
+    assert.equal((await festivalPage(db, nov01)).total, 2);
+    const dec = { ...oct31, now: new Date("2026-12-07T00:00:00+09:00") };
+    const groups = await festivalGroups(db, dec);
+    assert.deepEqual(groups, [{ code: "31", count: 2 }]);
+    const first = await festivalPage(db, { ...dec, knownTotal: groups[0].count, pageSize: 1 });
+    const second = await festivalPage(db, { ...dec, page: 2, pageSize: 1 });
+    assert.equal(first.pages, 2);
+    assert.deepEqual([...first.items, ...second.items].map((row) => row.contentId).sort(), [2, 3]);
+    await db.update(festivals).set({ endDate: "2026-12-30" });
+    assert.equal((await festivalPage(db, dec)).total, 3);
+  } finally {
+    client.close();
+  }
+});

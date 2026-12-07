@@ -33,7 +33,7 @@ test("current discovery excludes expired, cancelled, missing-date and hidden row
   const client = createClient({ url: ":memory:" });
   try {
     await client.execute(
-      "CREATE TABLE festivals (content_id INTEGER, is_indexable INTEGER, status TEXT, end_date TEXT)",
+      "CREATE TABLE festivals (content_id INTEGER, is_indexable INTEGER, status TEXT, end_date TEXT, start_date TEXT)",
     );
     const rows = [
       [1, 1, "ongoing", "2026-09-07"],
@@ -46,7 +46,7 @@ test("current discovery excludes expired, cancelled, missing-date and hidden row
     ];
     for (const args of rows)
       await client.execute({
-        sql: "INSERT INTO festivals VALUES (?, ?, ?, ?)",
+        sql: "INSERT INTO festivals (content_id, is_indexable, status, end_date) VALUES (?, ?, ?, ?)",
         args,
       });
     const db = drizzle(client);
