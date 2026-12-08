@@ -1,6 +1,6 @@
 import type { Festival } from "@/db";
 import { cleanTourText } from "@/lib/content";
-import { festivalPeriod, explicitFree } from "@/lib/festival-facts";
+import { festivalPeriod, festivalAdmission } from "@/lib/festival-facts";
 import { eventSourceNote } from "@/lib/event-source-notes";
 import { eventSchemaEligible } from "@/lib/festival-dates";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -81,7 +81,7 @@ export function EventSchema({ festival, url }: Props) {
     schema.image = [festival.imageUrl];
   }
 
-  if (explicitFree(festival.fee)) {
+  if (festivalAdmission(festival).isFree) {
     schema.offers = {
       "@type": "Offer",
       price: "0",
