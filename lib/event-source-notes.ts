@@ -9,6 +9,7 @@ type SourceNote = {
   checkedAt: string;
   label: string;
   scheduleText?: string;
+  admission?: { value: string; notice: string; bookingUrl: string };
   recurrence?: CalendarEvent["recurrence"];
   publishedDates?: { from: string; to: string; dates: string[] };
   checkedFields: string;
@@ -26,6 +27,34 @@ type SourceNote = {
   }[];
 };
 export const EVENT_SOURCE_NOTES: SourceNote[] = [
+  {
+    contentId: 3352452,
+    startDate: "2026-12-12",
+    endDate: "2026-12-13",
+    sourceUrl: "https://comicw.net/e/340/8",
+    checkedAt: "2026-12-08",
+    label: "코믹월드 WINTER 2026 공식 관람 안내",
+    checkedFields: "회차·사전 예매·일반 입장권 정상가",
+    admission: {
+      value: "일반 입장권 정상가 10,000원",
+      notice: "사전 예매가 필요합니다. 날짜별 할인·잔여석은 공식 예매처에서 확인하세요. 현장 판매는 보장되지 않습니다.",
+      bookingUrl: "https://comicw.net/shop/1792746444",
+    },
+  },
+  {
+    contentId: 4076709,
+    startDate: "2026-12-19",
+    endDate: "2026-12-20",
+    sourceUrl: "https://m.comicw.net/notice_mg/68",
+    checkedAt: "2026-12-08",
+    label: "문구전 2026 겨울 공식 관람 안내",
+    checkedFields: "회차·사전 예매·공식 티켓 링크",
+    admission: {
+      value: "날짜·티켓별 요금 확인",
+      notice: "사전 예매가 필요합니다. 방문 날짜의 요금과 잔여석을 문구전 공식 예매처에서 확인하세요.",
+      bookingUrl: "https://comicw.net/shop/item.php?it_id=1791953331",
+    },
+  },
   {
     contentId: 2786391,
     startDate: "2026-01-01",

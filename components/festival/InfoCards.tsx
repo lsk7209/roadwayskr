@@ -7,10 +7,9 @@
  */
 
 import type { Festival } from "@/db";
-import { cleanTourText } from "@/lib/content";
 import {
   festivalPeriod,
-  explicitFree,
+  festivalAdmission,
   operatingTime,
 } from "@/lib/festival-facts";
 import {
@@ -27,7 +26,7 @@ interface Props {
 }
 
 export function InfoCards({ festival }: Props) {
-  const fee = cleanTourText(festival.fee);
+  const admission = festivalAdmission(festival);
   const period = festivalPeriod(festival);
   const note = eventSourceNote({ ...festival, ...period });
   // 공식 공지로 확인한 개최일이 수집된 전체 기간보다 좁으면 그 개최일을 주 일정으로 쓴다.
@@ -43,6 +42,7 @@ export function InfoCards({ festival }: Props) {
     value: string;
     hint?: string;
     accent?: boolean;
+    href?: string;
   }> = [
     {
       label: "기간",
@@ -67,8 +67,10 @@ export function InfoCards({ festival }: Props) {
     },
     {
       label: "입장료",
-      value: fee ?? "요금 미확인",
-      accent: explicitFree(fee),
+      value: admission.value,
+      hint: admission.notice,
+      href: admission.bookingUrl,
+      accent: admission.isFree,
     },
     {
       label: "어린이 동반",
@@ -105,7 +107,14 @@ export function InfoCards({ festival }: Props) {
             >
               {c.value}
             </dd>
-            {c.hint && <p className="mt-1 text-sm leading-snug">{c.hint}</p>}
+            {c.hint && <dd className="mt-1 text-sm leading-snug">{c.hint}</dd>}
+            {c.href && (
+              <dd className="mt-2">
+                <a className="inline-flex min-h-11 items-center text-sm font-semibold underline" href={c.href}>
+                  공식 예매처에서 날짜 확인
+                </a>
+              </dd>
+            )}
           </div>
         ))}
       </dl>

@@ -1,3 +1,4 @@
+import { eventSourceNote } from "./event-source-notes";
 import { cleanTourText } from "./content";
 import { validDate } from "./festival-dates";
 
@@ -38,4 +39,17 @@ export function operatingTime(festival: {
       ? cleanTourText(festival.useTime)
       : null)
   );
+}
+
+export function festivalAdmission(festival: {
+  contentId: number;
+  startDate: string | null;
+  endDate: string | null;
+  fee: string | null;
+  rawJson?: string | null;
+}) {
+  const verified = eventSourceNote({ ...festival, ...festivalPeriod(festival) })?.admission;
+  if (verified) return { ...verified, isFree: false };
+  const fee = cleanTourText(festival.fee);
+  return { value: fee ?? "요금 미확인", notice: undefined, bookingUrl: undefined, isFree: explicitFree(fee) };
 }
