@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, ResolvingMetadata } from "next";
 import Link from "next/link";
 
 import { GUIDES } from "@/lib/guides";
@@ -9,12 +9,28 @@ const SITE_URL = (process.env.SITE_URL ?? "https://roadways.kr")
   .trim()
   .replace(/\/+$/, "");
 
-export const metadata: Metadata = {
-  title: "축제 나들이 가이드",
-  description:
-    "축제 취소 확인법, 아이·부모님과 가는 요령, 주차와 대중교통, 비 오는 날 판단 기준까지 축제 나들이 전에 알아 두면 좋은 내용을 정리했습니다.",
-  alternates: { canonical: `${SITE_URL}/guides` },
-};
+const canonical = `${SITE_URL}/guides`;
+
+export async function generateMetadata(
+  _props: unknown,
+  parent: ResolvingMetadata,
+): Promise<Metadata> {
+  const { openGraph } = await parent;
+
+  return {
+    title: "축제 나들이 가이드",
+    description:
+      "축제 취소 확인법, 아이·부모님과 가는 요령, 주차와 대중교통, 비 오는 날 판단 기준까지 축제 나들이 전에 알아 두면 좋은 내용을 정리했습니다.",
+    alternates: { canonical },
+    openGraph: {
+      url: canonical,
+      type: "website",
+      siteName: "여행고고",
+      locale: "ko_KR",
+      images: openGraph?.images ?? undefined,
+    },
+  };
+}
 
 export default function GuidesIndex() {
   const collectionLd = buildCollectionPageLd({
