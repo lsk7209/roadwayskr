@@ -1,11 +1,22 @@
 import type { Metadata } from "next";
+import { shareMetadata } from "@/lib/page-meta";
 
 const SITE_URL = (process.env.SITE_URL ?? "https://roadways.kr").trim().replace(/\/+$/, "");
 
+const PAGE_TITLE = "이용약관";
+const PAGE_DESCRIPTION =
+  "여행고고 사이트 이용, 콘텐츠 이용 범위, 광고·게시물 규칙을 안내합니다.";
+const PAGE_URL = `${SITE_URL}/terms`;
+
 export const metadata: Metadata = {
-  title: "이용약관",
-  description: "여행고고 사이트 이용, 콘텐츠 이용 범위, 광고·게시물 규칙을 안내합니다.",
-  alternates: { canonical: `${SITE_URL}/terms` },
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
+  alternates: { canonical: PAGE_URL },
+  ...shareMetadata({
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    url: PAGE_URL,
+  }),
 };
 
 const LAST_UPDATED = "2026-05-10";

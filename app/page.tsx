@@ -14,6 +14,7 @@ import { festivalPage } from "@/lib/festival-list";
 import { relativeMonth } from "@/lib/festival-dates";
 import { PageAds } from "@/components/ads/PageAds";
 import { HomeSearch } from "@/components/home/HomeSearch";
+import { shareMetadata } from "@/lib/page-meta";
 
 /** `10.24 — 25`, 월이 바뀌면 `10.31 — 11.01`. 날짜는 Asia/Seoul 기준 ISO에서 만든다. */
 function weekendPlateLabel(satIso: string, sunIso: string) {
@@ -56,11 +57,20 @@ const planCards = [
   },
 ];
 
+const PAGE_TITLE = "전국 축제 일정·지역별 행사";
+const PAGE_DESCRIPTION =
+  "전국 축제 일정을 지역과 날짜로 찾아보세요. 이번 주말 행사와 월별 축제, 장소, 공식 운영일과 주최처 안내를 확인할 수 있습니다.";
+const PAGE_URL = SITE_URL;
+
 export const metadata: Metadata = {
-  title: "전국 축제 일정·지역별 행사",
-  description:
-    "전국 축제 일정을 지역과 날짜로 찾아보세요. 이번 주말 행사와 월별 축제, 장소, 공식 운영일과 주최처 안내를 확인할 수 있습니다.",
-  alternates: { canonical: SITE_URL },
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
+  alternates: { canonical: PAGE_URL },
+  ...shareMetadata({
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    url: PAGE_URL,
+  }),
 };
 
 export const revalidate = 300;

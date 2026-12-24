@@ -1,11 +1,22 @@
 import type { Metadata } from "next";
+import { shareMetadata } from "@/lib/page-meta";
 
 const SITE_URL = (process.env.SITE_URL ?? "https://roadways.kr").trim().replace(/\/+$/, "");
 
+const PAGE_TITLE = "데이터 정책";
+const PAGE_DESCRIPTION =
+  "서비스에서 사용하는 축제 데이터와 표시 정책을 안내합니다.";
+const PAGE_URL = `${SITE_URL}/data-policy`;
+
 export const metadata: Metadata = {
-  title: "데이터 정책",
-  description: "서비스에서 사용하는 축제 데이터와 표시 정책을 안내합니다.",
-  alternates: { canonical: `${SITE_URL}/data-policy` },
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
+  alternates: { canonical: PAGE_URL },
+  ...shareMetadata({
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    url: PAGE_URL,
+  }),
 };
 
 export default function DataPolicyPage() {
