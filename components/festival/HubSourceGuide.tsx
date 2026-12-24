@@ -18,7 +18,7 @@ export function HubSourceGuide({ title, scope }: HubSourceGuideProps) {
       </h2>
       <div className="mt-4 space-y-4 text-[1rem] leading-8 text-[var(--color-ink-muted)]">
         <p>
-          이 목록은 한국관광공사 TourAPI에서 동기화한 축제·공연·행사 데이터 중
+          이 목록은 한국관광공사 TourAPI에서 동기화한 축제·공연·행사 데이터 중{" "}
           {scope} 조건에 맞고 종료되지 않은 항목을 정리한 탐색용 색인입니다. 카드의
           건수는 사이트가 보유한 동기화 데이터 기준이므로, 특정 지역이나 테마에서
           지금 실제로 열리는 모든 행사를 뜻하지는 않습니다.
@@ -36,7 +36,7 @@ export function HubSourceGuide({ title, scope }: HubSourceGuideProps) {
           상태나 개최 여부를 보증하는 공지 채널이 아닙니다.
         </p>
         <p>
-          지역 목록은 행사를 찾는 출발점이지 개최를 보증하는 공지 채널은 아닙니다. 카드의 건수나
+          {title} 목록은 행사를 찾는 출발점이지 개최를 보증하는 공지 채널은 아닙니다. 카드의 건수나
           정렬 순서는 동기화 데이터의 상태를 보여줄 뿐, 특정 행사의 입장 가능 여부나 현장 운영을
           대신 확인해 주지 않습니다. 관심 행사를 고른 뒤 상세 페이지와 주최 측 안내를 함께 보세요.
         </p>
