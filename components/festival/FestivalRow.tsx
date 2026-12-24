@@ -3,7 +3,7 @@ import type { Festival } from "@/db";
 import { festivalPeriod } from "@/lib/festival-facts";
 import {
   formatPeriod,
-  isLongRunning,
+  longRunningLabel,
   PERIOD_LABELS,
   periodState,
   recurrenceLabel,
@@ -36,8 +36,9 @@ export function FestivalRow({
   const period = festivalPeriod(festival);
   const note = eventSourceNote({ ...festival, ...period });
   const shown = note?.officialOccurrence ?? period;
-  const longRunning =
-    !note?.officialOccurrence && isLongRunning(period.startDate, period.endDate);
+  const longRunning = note?.officialOccurrence
+    ? null
+    : longRunningLabel(period.startDate, period.endDate);
   const scheduleLabel = officialScheduleLabel(note, scheduleRange);
   const confirmed = Boolean(scheduleLabel || note?.recurrence || note?.programs);
   const state =
@@ -72,7 +73,7 @@ export function FestivalRow({
             </span>
             {longRunning && (
               <span className="text-xs text-[var(--color-muted)]">
-                장기·상설 행사
+                {longRunning}
               </span>
             )}
             {confirmed ? (

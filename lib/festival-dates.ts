@@ -158,6 +158,22 @@ export function isLongRunning(start: unknown, end: unknown): boolean {
   );
 }
 
+/** At or above this many days an event reads as year-round (상설) rather than a long season. */
+export const YEAR_ROUND_DAYS = 180;
+
+/**
+ * Card label for a long-running event. A seven-week winter festival is long,
+ * not permanent, so "상설" is kept for events that run most of the year.
+ */
+export function longRunningLabel(start: unknown, end: unknown): string | null {
+  const s = validDate(start),
+    e = validDate(end);
+  if (!s || !e || !isLongRunning(s, e)) return null;
+  const days =
+    (Date.parse(`${e}T00:00:00Z`) - Date.parse(`${s}T00:00:00Z`)) / 86400000;
+  return days >= YEAR_ROUND_DAYS ? "장기·상설 행사" : "장기 행사";
+}
+
 /**
  * 구조화 데이터(Event/Festival)로 낼 수 있는 일정인지 판단한다. 31일을 넘는 전체 기간만
  * 있고 공식 확인된 개최일이나 운영 요일 규칙이 없으면 연속 운영 회차로 단정할 수 없다.

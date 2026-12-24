@@ -4,7 +4,7 @@ import type { Festival } from "@/db";
 import { festivalPeriod } from "@/lib/festival-facts";
 import {
   formatPeriod,
-  isLongRunning,
+  longRunningLabel,
   PERIOD_LABELS,
   periodState,
   recurrenceLabel,
@@ -56,7 +56,9 @@ export function FestivalListCard({
   const note = eventSourceNote({ ...festival, ...period });
   const scheduleLabel = officialScheduleLabel(note, scheduleRange);
   const shown = note?.officialOccurrence ?? period;
-  const longRunning = !note?.officialOccurrence && isLongRunning(period.startDate, period.endDate);
+  const longRunning = note?.officialOccurrence
+    ? null
+    : longRunningLabel(period.startDate, period.endDate);
 
   return (
     <li className="h-full min-w-0">
@@ -90,7 +92,7 @@ export function FestivalListCard({
           <TitleTag className={TITLE_CLASS}>{festival.title}</TitleTag>
           <p className="mt-1 text-sm leading-5 text-[var(--color-muted)]">
             {formatPeriod(shown.startDate, shown.endDate)}
-            {longRunning && " · 장기·상설 행사"}
+            {longRunning && ` · ${longRunning}`}
           </p>
           <p
             className={
