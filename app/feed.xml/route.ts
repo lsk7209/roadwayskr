@@ -2,7 +2,7 @@ import { db, festivals } from "@/db";
 import { desc } from "drizzle-orm";
 import { currentFestivalCondition } from "@/lib/current-festivals";
 
-const FEED_TITLE = "RoadWays 축제 리스트";
+const FEED_TITLE = "여행고고 축제·행사 목록";
 const FEED_DESCRIPTION =
   "진행 중·예정 지역 축제의 일정과 장소·기간·요약 정보를 빠르게 확인할 수 있습니다.";
 const MAX_FEED_ITEMS = 50;
