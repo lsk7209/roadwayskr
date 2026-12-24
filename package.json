@@ -26,7 +26,7 @@
   "dependencies": {
     "@libsql/client": "^0.14.0",
     "drizzle-orm": "^0.45.4",
-    "next": "^15.5.28",
+    "next": "^15.5.31",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "zod": "^3.23.8"
@@ -39,7 +39,7 @@
     "@types/react-dom": "^19.0.0",
     "drizzle-kit": "^0.30.0",
     "eslint": "^9.16.0",
-    "eslint-config-next": "^15.5.28",
+    "eslint-config-next": "^15.5.31",
     "postcss": "^8.5.31",
     "tailwindcss": "^4.0.0",
     "tsx": "^4.19.2",
@@ -48,7 +48,7 @@
   "pnpm": {
     "overrides": {
       "postcss@<8.5.23": ">=8.5.23",
-      "ws@<8.21.0": ">=8.21.0",
+      "ws@<8.23.0": ">=8.23.0",
       "shell-quote@<1.9.0": ">=1.9.0",
       "js-yaml@<4.3.2": ">=4.3.2",
       "brace-expansion@<1.1.21": ">=1.1.21",
