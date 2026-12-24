@@ -33,6 +33,34 @@ export function toParagraphs(value: string | null | undefined): string[] {
   return clean.split(/\n{2,}/).filter(Boolean);
 }
 
+export type TextBlock =
+  | { type: "paragraph"; text: string }
+  | { type: "list"; items: string[] };
+
+// "- 항목", "* 항목", "· 항목", "• 항목" 처럼 줄 앞에 붙는 목록 기호.
+const BULLET_PREFIX = /^(?:[-*]\s+|[·•▪■□●○◦]\s*)/;
+
+/**
+ * Splits TourAPI text into paragraphs, grouping consecutive bullet lines
+ * ("- 미디어파사드", "· 체험") into one list so they read as a list instead of
+ * one widely spaced paragraph per line.
+ */
+export function toTextBlocks(value: string | null | undefined): TextBlock[] {
+  const blocks: TextBlock[] = [];
+  for (const paragraph of toParagraphs(value)) {
+    const bullet = paragraph.match(BULLET_PREFIX);
+    const item = bullet ? paragraph.slice(bullet[0].length).trim() : "";
+    if (bullet && item) {
+      const last = blocks.at(-1);
+      if (last?.type === "list") last.items.push(item);
+      else blocks.push({ type: "list", items: [item] });
+    } else {
+      blocks.push({ type: "paragraph", text: paragraph });
+    }
+  }
+  return blocks;
+}
+
 export function extractTourIntroProgram(
   rawJson: string | null | undefined,
 ): string | null {
