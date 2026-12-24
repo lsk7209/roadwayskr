@@ -1,8 +1,9 @@
 import { db, festivals } from "@/db";
 import { desc } from "drizzle-orm";
 import { currentFestivalCondition } from "@/lib/current-festivals";
+import { cleanTourText } from "@/lib/content";
 
-const FEED_TITLE = "RoadWays 축제 리스트";
+const FEED_TITLE = "여행고고 축제·행사 목록";
 const FEED_DESCRIPTION =
   "진행 중·예정 지역 축제의 일정과 장소·기간·요약 정보를 빠르게 확인할 수 있습니다.";
 const MAX_FEED_ITEMS = 50;
@@ -101,7 +102,10 @@ function toRssItem(item: FeedItem, siteUrl: string) {
 
 function buildDescription(item: FeedItem) {
   const period = [item.startDate, item.endDate].filter(Boolean).join(" ~ ");
-  const summary = item.description ?? item.overview ?? "";
+  // TourAPI text keeps HTML such as <br>; escaped as-is it shows up as
+  // literal "<br>" in feed readers.
+  const summary =
+    cleanTourText(item.description ?? item.overview)?.replace(/\s+/g, " ") ?? "";
   const parts = [
     period ? `일정: ${period}` : "",
     item.eventPlace ? `장소: ${item.eventPlace}` : "",
