@@ -12,7 +12,7 @@ import {
 } from "@/lib/festival-list";
 import { findAreaByCode } from "@/lib/regions";
 import { FestivalRow } from "@/components/festival/FestivalRow";
-import { shareMetadata } from "@/lib/page-meta";
+import { shareMetadata, notFoundMetadata } from "@/lib/page-meta";
 import { PageAds } from "@/components/ads/PageAds";
 import { buildCollectionPageLd, JsonLd } from "@/components/seo/JsonLd";
 
@@ -33,7 +33,7 @@ export async function generateMetadata({
   searchParams,
 }: Props): Promise<Metadata> {
   const range = await selectedRange(searchParams);
-  if (!range) return {};
+  if (!range) return notFoundMetadata();
   const raw = await searchParams;
   const custom = raw.from !== undefined || raw.to !== undefined;
   const url = custom

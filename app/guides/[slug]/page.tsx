@@ -10,6 +10,7 @@ import { FestivalRow } from "@/components/festival/FestivalRow";
 import { db } from "@/db";
 import { getWeekendRange } from "@/lib/current-festivals";
 import { festivalPage } from "@/lib/festival-list";
+import { notFoundMetadata } from "@/lib/page-meta";
 
 const SITE_URL = (process.env.SITE_URL ?? "https://roadways.kr")
   .trim()
@@ -34,7 +35,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const guide = findGuideBySlug(slug);
-  if (!guide) return {};
+  if (!guide) return notFoundMetadata();
   const url = `${SITE_URL}/guides/${guide.slug}`;
   return {
     title: guide.title,

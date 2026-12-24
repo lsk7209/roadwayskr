@@ -14,7 +14,7 @@ import {
   ListNavigation,
   MonthLinks,
 } from "@/components/festival/ListNavigation";
-import { pageCanonical, shareMetadata } from "@/lib/page-meta";
+import { pageCanonical, shareMetadata, notFoundMetadata } from "@/lib/page-meta";
 import { PageAds } from "@/components/ads/PageAds";
 import { JsonLd, buildCollectionPageLd } from "@/components/seo/JsonLd";
 
@@ -45,7 +45,7 @@ async function context({ params, searchParams }: Props) {
 }
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const ctx = await context(props);
-  if (!ctx) return {};
+  if (!ctx) return notFoundMetadata();
   const { total } = await festivalPage(db, {
     ...ctx.search,
     areaCode: ctx.area.code,
