@@ -2,7 +2,7 @@ import type { FestivalRaw, FestivalIntroRaw, FestivalCommonRaw } from "./types";
 import type { NewFestival } from "@/db/schema";
 import { validDate, periodState } from "../festival-dates";
 import { explicitFree } from "../festival-facts";
-import { resolveAreaCodeFromAddress } from "../regions";
+import { findAreaByCode, resolveAreaCodeFromAddress } from "../regions";
 
 /**
  * TourAPI 원본 → DB 스키마 정규화
@@ -195,16 +195,23 @@ function computeFeeFree(fee: string | null): boolean | null {
   return explicitFree(fee);
 }
 
-function getAreaCode(
+/**
+ * Picks the site's 17-region code. A provider areacode that the site does not
+ * know (for example a code issued after a regional merger) would put the event
+ * under "지역 확인 필요" and out of every region list, so it only wins when it
+ * is one of the known regions; otherwise the legal-dong code and then the
+ * address are tried, and the provider code is kept only as a last resort.
+ */
+export function getAreaCode(
   location: { areacode: string | null; lDongRegnCd: string | null; addr1: string | null },
 ): string | null {
   const areaCode = clean(location.areacode);
-  if (areaCode) return areaCode;
+  if (areaCode && findAreaByCode(areaCode)) return areaCode;
 
   const ldongRegnCd = clean(location.lDongRegnCd);
   const byLdong = ldongRegnCd ? LDONG_TO_AREA_CODE[ldongRegnCd] : undefined;
   if (byLdong) return byLdong;
-  return resolveAreaCodeFromAddress(clean(location.addr1));
+  return resolveAreaCodeFromAddress(clean(location.addr1)) ?? areaCode;
 }
 
 /** 본문(소개·프로그램·장소)에서만 단서가 나온 경우 대표 테마로 보려면 필요한 최소 언급 수. */
