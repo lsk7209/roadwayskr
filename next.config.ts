@@ -31,6 +31,17 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Basic browser protections for every response. Content-Security-Policy
+        // and X-Frame-Options are left out on purpose: AdSense and its consent
+        // tools load scripts from many hosts, and framing rules belong to the
+        // owner's hosting decisions.
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+      {
         source: "/sitemap.xml",
         headers: [
           {
