@@ -1,6 +1,7 @@
 import { db, festivals } from "@/db";
 import { desc } from "drizzle-orm";
 import { currentFestivalCondition } from "@/lib/current-festivals";
+import { cleanTourText } from "@/lib/content";
 
 const FEED_TITLE = "여행고고 축제·행사 목록";
 const FEED_DESCRIPTION =
@@ -101,7 +102,10 @@ function toRssItem(item: FeedItem, siteUrl: string) {
 
 function buildDescription(item: FeedItem) {
   const period = [item.startDate, item.endDate].filter(Boolean).join(" ~ ");
-  const summary = item.description ?? item.overview ?? "";
+  // TourAPI text keeps HTML such as <br>; escaped as-is it shows up as
+  // literal "<br>" in feed readers.
+  const summary =
+    cleanTourText(item.description ?? item.overview)?.replace(/\s+/g, " ") ?? "";
   const parts = [
     period ? `일정: ${period}` : "",
     item.eventPlace ? `장소: ${item.eventPlace}` : "",
