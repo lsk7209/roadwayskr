@@ -31,3 +31,12 @@ test("recurrenceLabel builds phrasing from recurrence.mode/isoWeekdays, not a Fr
     "운영일 확인 필요 · 당일 변경 공지 확인",
   );
 });
+
+test("long seasonal festivals are labeled long, not permanent", async () => {
+  const { longRunningLabel } = await import("../lib/festival-dates");
+  // 포천백운계곡 동장군축제: about seven weeks
+  assert.equal(longRunningLabel("2026-12-24", "2027-02-09"), "장기 행사");
+  assert.equal(longRunningLabel("2026-01-01", "2026-12-31"), "장기·상설 행사");
+  assert.equal(longRunningLabel("2026-12-24", "2026-12-27"), null);
+  assert.equal(longRunningLabel(null, "2026-12-27"), null);
+});
