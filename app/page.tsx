@@ -12,6 +12,7 @@ import {
 
 import { festivalPage } from "@/lib/festival-list";
 import { relativeMonth } from "@/lib/festival-dates";
+import { excludeShown } from "@/lib/exclude-shown";
 import { PageAds } from "@/components/ads/PageAds";
 import { HomeSearch } from "@/components/home/HomeSearch";
 import { shareMetadata } from "@/lib/page-meta";
@@ -85,22 +86,29 @@ async function getThisWeekend() {
   return result.items;
 }
 
+const LATEST_COUNT = 8;
+
+/**
+ * Reads a few extra rows so that events already shown in the weekend section
+ * can be skipped without making the two queries run one after the other.
+ */
 async function getLatestEvents() {
   return db
     .select()
     .from(festivals)
     .where(currentFestivalCondition())
     .orderBy(desc(festivals.updatedAt))
-    .limit(8);
+    .limit(LATEST_COUNT + 12);
 }
 
 export default async function Home() {
   // These two queries are independent of each other; running them
   // sequentially only added latency without any data dependency.
-  const [weekend, latest] = await Promise.all([
+  const [weekend, latestCandidates] = await Promise.all([
     getThisWeekend(),
     getLatestEvents(),
   ]);
+  const latest = excludeShown(latestCandidates, weekend, LATEST_COUNT);
   const currentMonth = relativeMonth();
   const nextMonth = relativeMonth(1);
   const { satIso, sunIso } = getWeekendRange();
