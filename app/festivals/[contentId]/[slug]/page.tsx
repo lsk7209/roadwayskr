@@ -13,7 +13,8 @@ import {
   cleanTourText,
   extractFirstUrl,
   extractTourIntroProgram,
-  toParagraphs,
+  toTextBlocks,
+  type TextBlock,
 } from "@/lib/content";
 
 import { cache } from "react";
@@ -120,8 +121,8 @@ export default async function FestivalPage({ params }: Params) {
   const sourceNote = eventSourceNote(festival);
   const canonical = `${SITE_URL}/festivals/${encodePathSegment(contentId)}/${encodePathSegment(festival.slug)}`;
   const updatedAt = new Date(festival.updatedAt).toISOString();
-  const overviewParagraphs = toParagraphs(festival.overview);
-  const programParagraphs = toParagraphs(
+  const overviewBlocks = toTextBlocks(festival.overview);
+  const programBlocks = toTextBlocks(
     extractTourIntroProgram(festival.rawJson),
   );
   const homepageUrl = extractFirstUrl(festival.homepage ?? festival.sourceUrl);
@@ -188,35 +189,17 @@ export default async function FestivalPage({ params }: Params) {
         </div>
       )}
 
-      {overviewParagraphs.length > 0 && (
+      {overviewBlocks.length > 0 && (
         <section>
           <h2 className={SECTION_TITLE_CLASS}>행사 소개</h2>
-          <div className={BODY_GAP_CLASS}>
-            {overviewParagraphs.map((paragraph, index) => (
-              <p
-                key={`${index}-${paragraph.slice(0, 16)}`}
-                className={BODY_PARAGRAPH_CLASS}
-              >
-                {paragraph}
-              </p>
-            ))}
-          </div>
+          <TextBlocks blocks={overviewBlocks} />
         </section>
       )}
 
-      {programParagraphs.length > 0 && (
+      {programBlocks.length > 0 && (
         <section>
           <h2 className={SECTION_TITLE_CLASS}>프로그램</h2>
-          <div className={BODY_GAP_CLASS}>
-            {programParagraphs.map((paragraph, index) => (
-              <p
-                key={`${index}-${paragraph.slice(0, 16)}`}
-                className={BODY_PARAGRAPH_CLASS}
-              >
-                {paragraph}
-              </p>
-            ))}
-          </div>
+          <TextBlocks blocks={programBlocks} />
         </section>
       )}
 
@@ -517,3 +500,29 @@ const getFestival = cache(async (contentId: number) => {
     .limit(1);
   return rows[0] ? { ...rows[0], ...festivalPeriod(rows[0]) } : null;
 });
+
+function TextBlocks({ blocks }: { blocks: TextBlock[] }) {
+  return (
+    <div className={BODY_GAP_CLASS}>
+      {blocks.map((block, index) =>
+        block.type === "list" ? (
+          <ul
+            key={`${index}-list`}
+            className={`${BODY_PARAGRAPH_CLASS} list-disc space-y-1 pl-5`}
+          >
+            {block.items.map((item, itemIndex) => (
+              <li key={`${itemIndex}-${item.slice(0, 16)}`}>{item}</li>
+            ))}
+          </ul>
+        ) : (
+          <p
+            key={`${index}-${block.text.slice(0, 16)}`}
+            className={BODY_PARAGRAPH_CLASS}
+          >
+            {block.text}
+          </p>
+        ),
+      )}
+    </div>
+  );
+}
