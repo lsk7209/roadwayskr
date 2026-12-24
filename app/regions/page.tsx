@@ -8,6 +8,7 @@ import { HubSourceGuide } from "@/components/festival/HubSourceGuide";
 
 import { MonthLinks } from "@/components/festival/ListNavigation";
 import { PageAds } from "@/components/ads/PageAds";
+import { shareMetadata } from "@/lib/page-meta";
 
 const SITE_URL = (process.env.SITE_URL ?? "https://roadways.kr")
   .trim()
@@ -15,11 +16,20 @@ const SITE_URL = (process.env.SITE_URL ?? "https://roadways.kr")
 
 export const revalidate = 300;
 
+const PAGE_TITLE = "지역별 축제·행사";
+const PAGE_DESCRIPTION =
+  "전국 17개 시도 축제·행사를 한눈에 확인하세요. 서울·경기·강원부터 제주까지 지역 단위로 모았습니다.";
+const PAGE_URL = `${SITE_URL}/regions`;
+
 export const metadata: Metadata = {
-  title: "지역별 축제·행사",
-  description:
-    "전국 17개 시도 축제·행사를 한눈에 확인하세요. 서울·경기·강원부터 제주까지 지역 단위로 모았습니다.",
-  alternates: { canonical: `${SITE_URL}/regions` },
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
+  alternates: { canonical: PAGE_URL },
+  ...shareMetadata({
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    url: PAGE_URL,
+  }),
 };
 
 async function getCountsByArea() {

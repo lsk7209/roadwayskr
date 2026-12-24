@@ -1,15 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { shareMetadata } from "@/lib/page-meta";
 
 const SITE_URL = (process.env.SITE_URL ?? "https://roadways.kr")
   .trim()
   .replace(/\/+$/, "");
 
+const PAGE_TITLE = "문의";
+const PAGE_DESCRIPTION =
+  "여행고고 행사 정보 오류 제보, 데이터 문의, 제휴 문의 방법과 회신 기준을 안내합니다.";
+const PAGE_URL = `${SITE_URL}/contact`;
+
 export const metadata: Metadata = {
-  title: "문의",
-  description:
-    "여행고고 행사 정보 오류 제보, 데이터 문의, 제휴 문의 방법과 회신 기준을 안내합니다.",
-  alternates: { canonical: `${SITE_URL}/contact` },
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
+  alternates: { canonical: PAGE_URL },
+  ...shareMetadata({
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    url: PAGE_URL,
+  }),
 };
 
 export default function ContactPage() {

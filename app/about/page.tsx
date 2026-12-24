@@ -1,15 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { shareMetadata } from "@/lib/page-meta";
 
 const SITE_URL = (process.env.SITE_URL ?? "https://roadways.kr")
   .trim()
   .replace(/\/+$/, "");
 
+const PAGE_TITLE = "서비스 소개";
+const PAGE_DESCRIPTION =
+  "여행고고는 전국 축제·행사 일정을 지역·테마·주말 기준으로 정리하는 개인 운영 큐레이션 사이트입니다. 데이터 출처와 갱신 방식, 한계를 안내합니다.";
+const PAGE_URL = `${SITE_URL}/about`;
+
 export const metadata: Metadata = {
-  title: "서비스 소개",
-  description:
-    "여행고고는 전국 축제·행사 일정을 지역·테마·주말 기준으로 정리하는 개인 운영 큐레이션 사이트입니다. 데이터 출처와 갱신 방식, 한계를 안내합니다.",
-  alternates: { canonical: `${SITE_URL}/about` },
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
+  alternates: { canonical: PAGE_URL },
+  ...shareMetadata({
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    url: PAGE_URL,
+  }),
 };
 
 export default function AboutPage() {

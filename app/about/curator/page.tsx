@@ -1,14 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { shareMetadata } from "@/lib/page-meta";
 
 const SITE_URL = (process.env.SITE_URL ?? "https://roadways.kr").trim().replace(/\/+$/, "");
 
+const PAGE_TITLE = "운영자 소개";
+const PAGE_DESCRIPTION =
+  "여행고고를 운영하는 큐레이터 고고지기와 행사 정보를 고르고 정리하는 기준을 소개합니다.";
+const PAGE_URL = `${SITE_URL}/about/curator`;
+
 export const metadata: Metadata = {
-  title: "운영자 소개",
-  description:
-    "여행고고를 운영하는 큐레이터 고고지기와 행사 정보를 고르고 정리하는 기준을 소개합니다.",
-  alternates: { canonical: `${SITE_URL}/about/curator` },
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
+  alternates: { canonical: PAGE_URL },
+  ...shareMetadata({
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    url: PAGE_URL,
+  }),
 };
 
 export default function CuratorPage() {

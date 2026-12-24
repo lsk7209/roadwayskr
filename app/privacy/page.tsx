@@ -1,14 +1,24 @@
 import type { Metadata } from "next";
+import { shareMetadata } from "@/lib/page-meta";
 
 const SITE_URL = (process.env.SITE_URL ?? "https://roadways.kr")
   .trim()
   .replace(/\/+$/, "");
 
+const PAGE_TITLE = "개인정보 처리방침";
+const PAGE_DESCRIPTION =
+  "여행고고의 개인정보 수집 항목, 이용 목적, 보유 기간, 처리 위탁, 쿠키와 광고, 이용자 권리를 안내합니다.";
+const PAGE_URL = `${SITE_URL}/privacy`;
+
 export const metadata: Metadata = {
-  title: "개인정보 처리방침",
-  description:
-    "여행고고의 개인정보 수집 항목, 이용 목적, 보유 기간, 처리 위탁, 쿠키와 광고, 이용자 권리를 안내합니다.",
-  alternates: { canonical: `${SITE_URL}/privacy` },
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
+  alternates: { canonical: PAGE_URL },
+  ...shareMetadata({
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    url: PAGE_URL,
+  }),
   robots: { index: true, follow: true },
 };
 

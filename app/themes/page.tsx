@@ -5,16 +5,26 @@ import { db, festivals } from "@/db";
 import { THEMES } from "@/lib/themes";
 import { HubSourceGuide } from "@/components/festival/HubSourceGuide";
 import { currentFestivalCondition } from "@/lib/current-festivals";
+import { shareMetadata } from "@/lib/page-meta";
 
 const SITE_URL = (process.env.SITE_URL ?? "https://roadways.kr").trim().replace(/\/+$/, "");
 
 export const revalidate = 3600;
 
+const PAGE_TITLE = "테마별 축제·행사";
+const PAGE_DESCRIPTION =
+  "벚꽃축제, 음식축제, 음악축제, 전통축제처럼 관심사별로 전국 축제와 행사를 모았습니다.";
+const PAGE_URL = `${SITE_URL}/themes`;
+
 export const metadata: Metadata = {
-  title: "테마별 축제·행사",
-  description:
-    "벚꽃축제, 음식축제, 음악축제, 전통축제처럼 관심사별로 전국 축제와 행사를 모았습니다.",
-  alternates: { canonical: `${SITE_URL}/themes` },
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
+  alternates: { canonical: PAGE_URL },
+  ...shareMetadata({
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    url: PAGE_URL,
+  }),
 };
 
 export default async function ThemesIndex() {

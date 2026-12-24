@@ -7,16 +7,26 @@ import { FestivalListCard } from "@/components/festival/FestivalListCard";
 import { currentFestivalCondition } from "@/lib/current-festivals";
 
 import { PageAds } from "@/components/ads/PageAds";
+import { shareMetadata } from "@/lib/page-meta";
 
 const SITE_URL = (process.env.SITE_URL ?? "https://roadways.kr")
   .trim()
   .replace(/\/+$/, "");
 
+const PAGE_TITLE = "최근 업데이트된 축제·행사";
+const PAGE_DESCRIPTION =
+  "최근 업데이트된 전국 축제·행사 목록을 지역, 테마, 공식 정보 확인 방법과 함께 정리했습니다.";
+const PAGE_URL = `${SITE_URL}/blog`;
+
 export const metadata: Metadata = {
-  title: "최근 업데이트된 축제·행사",
-  description:
-    "최근 업데이트된 전국 축제·행사 목록을 지역, 테마, 공식 정보 확인 방법과 함께 정리했습니다.",
-  alternates: { canonical: `${SITE_URL}/blog` },
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
+  alternates: { canonical: PAGE_URL },
+  ...shareMetadata({
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    url: PAGE_URL,
+  }),
 };
 
 export const revalidate = 300;
