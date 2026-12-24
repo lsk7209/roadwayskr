@@ -12,9 +12,9 @@ import {
 
 import { festivalPage } from "@/lib/festival-list";
 import { relativeMonth } from "@/lib/festival-dates";
+import { excludeShown } from "@/lib/exclude-shown";
 import { PageAds } from "@/components/ads/PageAds";
 import { HomeSearch } from "@/components/home/HomeSearch";
-import { excludeShown } from "@/lib/exclude-shown";
 
 /** `10.24 — 25`, 월이 바뀌면 `10.31 — 11.01`. 날짜는 Asia/Seoul 기준 ISO에서 만든다. */
 function weekendPlateLabel(satIso: string, sunIso: string) {
