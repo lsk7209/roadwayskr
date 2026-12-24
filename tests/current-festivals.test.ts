@@ -18,7 +18,11 @@ test("homepage latest query uses current discovery before ordering and limiting"
   );
   assert.match(query, /\.where\(currentFestivalCondition\(\)\)/);
   assert.match(query, /\.orderBy\(desc\(festivals.updatedAt\)\)/);
-  assert.match(query, /\.limit\(8\)/);
+  // A few extra rows are read so weekend events can be skipped; the page
+  // still shows eight.
+  assert.match(query, /\.limit\(LATEST_COUNT \+ 12\)/);
+  assert.match(source, /const LATEST_COUNT = 8;/);
+  assert.match(source, /excludeShown\(latestCandidates, weekend, LATEST_COUNT\)/);
 });
 
 test("weekend entry points use the shared absolute-range query", async () => {
