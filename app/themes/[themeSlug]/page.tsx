@@ -11,7 +11,7 @@ import {
   buildCollectionPageLd,
   buildBreadcrumbListLd,
 } from "@/components/seo/JsonLd";
-import { pageCanonical, shareMetadata } from "@/lib/page-meta";
+import { pageCanonical, shareMetadata, notFoundMetadata } from "@/lib/page-meta";
 import { PageAds } from "@/components/ads/PageAds";
 import { ListNavigation } from "@/components/festival/ListNavigation";
 import { parseListSearch, type SearchValues } from "@/lib/festival-list";
@@ -39,7 +39,7 @@ export async function generateMetadata({
   searchParams,
 }: Params): Promise<Metadata> {
   const parsed = await parseParams(params);
-  if (!parsed) return {};
+  if (!parsed) return notFoundMetadata();
 
   const count = await getCount(parsed.theme.name);
   const search = parseListSearch(await searchParams);

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { db } from "@/db";
-import { pageCanonical, shareMetadata } from "@/lib/page-meta";
+import { pageCanonical, shareMetadata, notFoundMetadata } from "@/lib/page-meta";
 import { findAreaBySlug } from "@/lib/regions";
 import {
   festivalPage,
@@ -58,7 +58,7 @@ async function context(props: Props) {
 }
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const ctx = await context(props);
-  if (!ctx) return {};
+  if (!ctx) return notFoundMetadata();
   const { total } = await festivalPage(db, {
     areaCode: ctx.area.code,
     range: ctx.range,

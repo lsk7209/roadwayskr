@@ -50,3 +50,17 @@ export function shareMetadata(args: {
 export function pageCanonical(path: string, page: number) {
   return `${SITE_URL}${path}${page > 1 ? `?page=${page}` : ""}`;
 }
+
+/**
+ * Metadata for a dynamic route whose record does not exist. Returning `{}`
+ * there inherited the layout's home canonical, home share URL and
+ * index/follow robots on the 404 page.
+ */
+export function notFoundMetadata(): Metadata {
+  return {
+    title: "페이지를 찾을 수 없습니다",
+    alternates: { canonical: null },
+    openGraph: null,
+    robots: { index: false, follow: false },
+  };
+}

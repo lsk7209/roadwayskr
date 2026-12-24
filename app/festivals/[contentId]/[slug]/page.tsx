@@ -29,6 +29,7 @@ import { currentFestivalCondition } from "@/lib/current-festivals";
 import { hasSubstantiveContent } from "@/lib/festival-quality";
 import { findAreaByCode } from "@/lib/regions";
 import { matchGuidesForFestival } from "@/lib/guides";
+import { notFoundMetadata } from "@/lib/page-meta";
 
 export const dynamic = "force-dynamic";
 
@@ -54,7 +55,7 @@ const ROUTE_ACTION_CLASS =
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { contentId } = await params;
   const festival = await getFestival(Number(contentId));
-  if (!festival) return {};
+  if (!festival) return notFoundMetadata();
 
   const canonical = `${SITE_URL}/festivals/${encodePathSegment(contentId)}/${encodePathSegment(festival.slug)}`;
   const shown = eventSourceNote(festival)?.officialOccurrence ?? festival;
